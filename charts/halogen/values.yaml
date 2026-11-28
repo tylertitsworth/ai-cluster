@@ -140,15 +140,17 @@ config:
     value: "7200"
   - key: HALOGEN_MODEL_ID
     value: halogen-qwen3.8-27b
+  - key: HALOGEN_NPU_MODELS
+    value: decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/models/blobs/tokenizer
   - key: HALOGEN_VISION_TOWER
     value: /root/.ollama/qwen38-27b-vision.hgn
   - key: HALOGEN_CTX
-    value: "262144"
+    value: "200000"
   - key: HALOGEN_KV_POOL_POSITIONS
-    value: "262144"
+    value: "200000"
   - key: HALOGEN_KV_SLOTS
     value: "4"
   - key: HALOGEN_PROMPT_CACHE

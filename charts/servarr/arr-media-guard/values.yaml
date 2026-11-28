@@ -49,6 +49,8 @@ app-template:
       strategy: Recreate
       pod:
         terminationGracePeriodSeconds: 60
+        nodeSelector:
+          kubernetes.io/arch: amd64
 
       containers:
         main:

@@ -1,0 +1,69 @@
+# One-off: apply with kubectl after CNPG is ready, then delete this Job and the live-only secret.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kagent-postgres-bootstrap
+  namespace: kagent
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: bootstrap
+          image: postgres:16
+          env:
+            - name: KAGENT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-postgres-app
+                  key: password
+            - name: SUBSTRATE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: substrate-postgres-bootstrap
+                  key: password
+          command:
+            - /bin/sh
+            - -ec
+          args:
+            - |
+              export PGPASSWORD="$KAGENT_PASSWORD"
+              until psql -h kagent-postgres-rw -U kagent -d kagent -c 'select 1' >/dev/null 2>&1; do sleep 5; done
+              for role in kagent_owner kagent_readwrite substrate_owner substrate_readwrite; do
+                if ! psql -Atqc "select 1 from pg_roles where rolname='$role'" | grep -q 1; then
+                  psql -v ON_ERROR_STOP=1 -c "CREATE ROLE $role NOLOGIN"
+                fi
+              done
+              if ! psql -Atqc "select 1 from pg_roles where rolname='substrate'" | grep -q 1; then
+                psql -v ON_ERROR_STOP=1 -v sub_pw="$SUBSTRATE_PASSWORD" <<'ROLE'
+              CREATE ROLE substrate LOGIN PASSWORD :'sub_pw';
+              ROLE
+              fi
+              psql -v ON_ERROR_STOP=1 <<'SQL'
+              GRANT kagent_owner TO kagent;
+              GRANT kagent_readwrite TO kagent;
+              GRANT substrate_owner TO substrate;
+              GRANT substrate_readwrite TO substrate;
+              SQL
+              if ! psql -Atqc "select 1 from pg_database where datname='substrate'" | grep -q 1; then
+                psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE substrate OWNER substrate_owner"
+              fi
+              psql -v ON_ERROR_STOP=1 <<'SQL'
+              GRANT CONNECT, CREATE ON DATABASE kagent TO kagent_owner, kagent_readwrite;
+              GRANT CONNECT, CREATE ON DATABASE substrate TO substrate_owner, substrate_readwrite;
+              SQL
+              psql -v ON_ERROR_STOP=1 -d kagent <<'SQL'
+              CREATE SCHEMA IF NOT EXISTS kagent AUTHORIZATION kagent_owner;
+              GRANT USAGE, CREATE ON SCHEMA kagent TO kagent_readwrite;
+              SET ROLE kagent_owner;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA kagent GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO kagent_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA kagent GRANT USAGE, SELECT ON SEQUENCES TO kagent_readwrite;
+              SQL
+              psql -v ON_ERROR_STOP=1 -d substrate <<'SQL'
+              CREATE SCHEMA IF NOT EXISTS substrate AUTHORIZATION substrate_owner;
+              GRANT USAGE, CREATE ON SCHEMA substrate TO substrate_readwrite;
+              SET ROLE substrate_owner;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA substrate GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO substrate_readwrite;
+              ALTER DEFAULT PRIVILEGES IN SCHEMA substrate GRANT USAGE, SELECT ON SEQUENCES TO substrate_readwrite;
+              SQL

@@ -38,7 +38,7 @@ spec:
   protocol: STREAMABLE_HTTP
   terminateOnClose: true
   timeout: 30s
-  url: https://api.githubcopilot.com/mcp/
+  url: https://api.githubcopilot.com/mcp/?features=mcp_apps_disable_form_deferral
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: RemoteMCPServer

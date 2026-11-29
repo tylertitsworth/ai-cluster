@@ -156,7 +156,7 @@ sudo echo "iscsi_tcp" | sudo tee -a /etc/module # load the module on reboot
 
 # Step 12: Verify the module is loaded
 dmesg | tail                            # Check kernel logs for confirmation that the module loaded successfully
-lsmod | grep iscsi_tcp                  # Ensure the iscsi_tcp module is listed as loaded
+lsmod | grep iscsi_tcp                  # Ensure the module is listed as loaded
 
 # Step 13: (Optional) Reboot the system (if the kernel was updated)
 sudo reboot

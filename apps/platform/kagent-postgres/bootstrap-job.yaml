@@ -35,7 +35,9 @@ spec:
                 fi
               done
               if ! psql -Atqc "select 1 from pg_roles where rolname='substrate'" | grep -q 1; then
-                psql -v ON_ERROR_STOP=1 -v sub_pw="$SUBSTRATE_PASSWORD" -c "CREATE ROLE substrate LOGIN PASSWORD :'sub_pw'"
+                psql -v ON_ERROR_STOP=1 -v sub_pw="$SUBSTRATE_PASSWORD" <<'ROLE'
+              CREATE ROLE substrate LOGIN PASSWORD :'sub_pw';
+              ROLE
               fi
               psql -v ON_ERROR_STOP=1 <<'SQL'
               GRANT kagent_owner TO kagent;

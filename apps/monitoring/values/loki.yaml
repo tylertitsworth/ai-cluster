@@ -1,6 +1,0 @@
-# https://github.com/grafana/helm-charts/tree/main/charts/loki-stack
-loki:
-  image:
-    tag: 2.9.3 # typo in current version
-  nodeSelector:
-    node-role.kubernetes.io/control-plane: "true"

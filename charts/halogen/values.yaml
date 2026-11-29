@@ -107,6 +107,8 @@ app-template:
       existingClaim: ollama-data
       globalMounts:
         - path: /root/.ollama
+        # HALOGEN_DOWNLOAD fetches NPU programs into /models/npu; keep them off the container layer.
+        - path: /models
 
   serviceMonitor:
     main:
@@ -142,6 +144,9 @@ config:
     value: halogen-qwen3.8-27b
   - key: HALOGEN_NPU_MODELS
     value: decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b
+  # Watches each agent tool result on the NPU; preview, not a security boundary.
+  - key: HALOGEN_AGENT_GUARD
+    value: watch
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/models/blobs/tokenizer

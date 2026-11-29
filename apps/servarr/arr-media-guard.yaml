@@ -12,7 +12,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/tylertitsworth/ai-cluster.git
-    targetRevision: feat/arr-media-guard
+    targetRevision: main
     path: charts/servarr/arr-media-guard
   destination:
     server: https://kubernetes.default.svc

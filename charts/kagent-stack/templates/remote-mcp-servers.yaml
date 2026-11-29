@@ -51,3 +51,15 @@ spec:
   terminateOnClose: true
   timeout: 30s
   url: http://kubernetes-mcp-server.kubernetes-mcp.svc.cluster.local:8080/mcp
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: brave-search-mcp
+  namespace: kagent
+spec:
+  description: Brave web search (free API tier)
+  protocol: STREAMABLE_HTTP
+  terminateOnClose: true
+  timeout: 30s
+  url: http://brave-search-mcp.kagent.svc.cluster.local:8080/mcp

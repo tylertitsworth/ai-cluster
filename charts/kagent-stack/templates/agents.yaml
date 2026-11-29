@@ -38,7 +38,7 @@ spec:
   description: Admin assistant using kagent-default harness with in-cluster Halogen
   modelConfig:
     name: halogen-qwen3.8-27b-terse
-  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Halogen model. Use your Kubernetes, Argo CD, GitHub and Context7 tools to inspect cluster state and library docs before making recommendations.
+  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Halogen model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations.
   tools:
     - mcp:
         server:
@@ -56,6 +56,10 @@ spec:
         server:
           kind: RemoteMCPServer
           name: argocd-mcp
+    - mcp:
+        server:
+          kind: RemoteMCPServer
+          name: brave-search-mcp
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
@@ -69,6 +73,7 @@ spec:
     - name: allow-github-mcp
     - name: allow-kubernetes-mcp
     - name: allow-argocd-mcp
+    - name: allow-brave-search-mcp
   harnessRef:
     name: kagent-default
   template:

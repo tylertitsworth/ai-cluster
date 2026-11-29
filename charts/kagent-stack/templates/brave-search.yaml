@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: brave-search-mcp
+  namespace: kagent
+  labels:
+    app: brave-search-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: brave-search-mcp
+  template:
+    metadata:
+      labels:
+        app: brave-search-mcp
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: brave-search-mcp
+          image: docker.io/mcp/brave-search:latest
+          env:
+            - name: BRAVE_MCP_TRANSPORT
+              value: http
+            - name: BRAVE_MCP_HOST
+              value: 0.0.0.0
+            - name: BRAVE_MCP_PORT
+              value: "8080"
+            - name: BRAVE_MCP_ENABLED_TOOLS
+              value: brave_web_search
+            - name: BRAVE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: brave-search-api-key
+                  key: api-key
+          ports:
+            - name: mcp
+              containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: brave-search-mcp
+  namespace: kagent
+  labels:
+    app: brave-search-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app: brave-search-mcp
+  ports:
+    - name: mcp
+      port: 8080
+      targetPort: mcp

@@ -17,6 +17,14 @@ postgres:
   clientCertificates:
     enabled: false
 
+# Let the atespace's egress gateway resolve Secrets in the kagent namespace
+# (github-mcp-pat is injected into GitHub MCP requests).
+credentialProvider:
+  namespacePolicies:
+    - atespace: kagent
+      allowedNamespaces:
+        - kagent
+
 preview:
   - PerTemplateSnapshotLocation
   - GoldenEgressPolicy

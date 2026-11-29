@@ -43,3 +43,12 @@ metadata:
 spec:
   destinations:
     - origin: http://argocd-mcp-server.kagent.svc.cluster.local:3000
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: allow-brave-search-mcp
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://brave-search-mcp.kagent.svc.cluster.local:8080

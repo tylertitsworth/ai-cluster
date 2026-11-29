@@ -1,0 +1,100 @@
+# AGENTS.md
+
+This repository is the GitOps source of truth for a home k3s cluster (Turing Pi 2.5.2 ARM nodes, two Jetsons, and two amd64 Framework machines). `README.md` is the build narrative; this file is the current-state brief for agents. When they disagree, tracked manifests and values win — verify against the repo and say so in the PR if you find drift.
+
+## Scope and source of truth
+
+- `apps/**` is desired state: Argo CD `Application` objects in namespace `argocd`, grouped by `labels.stack` (`ai`, `games`, `gpu`, `home`, `monitoring`, `platform`, `servarr`).
+- Most apps use a pinned chart plus a git values overlay (`$values/apps/<stack>/values/<app>.yaml`); git values sources use `targetRevision: main`, while upstream git chart sources can be pinned (for example `v0.0.66` in the Kubernetes MCP apps). `apps/README.md` documents the layout.
+- Values come in four shapes: external chart + git values, local chart + git values (`halogen`, `vllm`, `kagent`, `foundry`), inline `valuesObject` (device plugins, KubeRay, substrate), and mixed (`monitoring`). Match the app's existing shape.
+- Sync policy is per-Application: exporters, garden-map, the NPU plugin, Ollama and llama.cpp have automated sync; Halogen, vLLM, Open WebUI and Terraria set `automated.enabled: false` despite declaring prune/selfHeal; kagent, substrate, foundry and most servarr apps are manual. Do not enable `automated` without asking.
+- `charts/` holds local Helm charts; `charts/foundry/charts/foundry-vtt/` is vendored upstream. Do not hand-edit vendored content without reason.
+- `manifests/` holds bootstrap and ops resources applied directly with `kubectl`, not managed by Argo CD: Tailscale CRs, kube-vip, etcd backups, image updaters, CoreDNS config, cleaners.
+- `grafana/` holds importable dashboard JSON; `jetson-exporter/` and `npu-device-plugin/` are standalone Python and Go projects with their own build workflows.
+- Some state exists only in the live cluster (secrets, LoRA adapters, a service for `argocd-mcp`). Never invent a tracked equivalent; label it as live-only.
+
+## Non-negotiables
+
+- Never push to `main` or to any branch named in `targetRevision` under `apps/**` (currently all git values sources use `main`). Work on a feature branch and open a PR. No force-push.
+- No live cluster mutations from an agent session: no `kubectl apply`, Argo CD sync, rollout restart, or resource deletion. A human syncs after merge. Use client-side dry-runs for validation.
+- Never inline secrets, tokens, or passwords in YAML or docs. Use pre-created Secrets such as `ollama-dummy-key`, `github-mcp-pat`, `ghcr-pull`, `synology-csi-client-info`, and the `kagent-postgres-*` refs. The literal password in `apps/platform/kagent-postgres.yaml` is legacy debt — do not copy it.
+- `.opencode/`, `.claude/`, `.cursor/`, `.worktrees/`, and `files/` are gitignored. Use worktrees under `.worktrees/` and scratch files under `/tmp/opencode`; stage explicit paths and never run `git add -A`.
+- Do not co-schedule heavy work on `framework-desktop`: Halogen has 56Gi Guaranteed memory, one GPU, and locked weights. Do not scale the parked inference engines up without a human decision.
+- Ask first before touching CRD Applications, `syncPolicy`, finalizers or `ignoreDifferences`, PVCs and storage classes, Tailscale ProxyClasses or connectors, etcd backup jobs, `manifests/`, or anything that deletes data.
+- Keep PRs scoped to one stack where possible; unrelated cleanups make GitOps syncs harder to attribute and revert.
+
+## Verify before you finish
+
+- Run the checks relevant to what you changed, and report the commands and results:
+  - `python3 jetson-exporter/test_probe_version.py` → prints `ok`.
+  - `(cd npu-device-plugin && go test ./...)` → currently reports `[no test files]`; a build error is a failure.
+  - `kubectl apply --dry-run=client --validate=false -f <changed.yaml>` → client-side YAML check only; never drop the dry-run flags.
+  - `git diff --check` → no whitespace errors.
+  - `pre-commit run --all-files` → config in `.pre-commit-config.yaml` (markdownlint, shellcheck, actionlint, shfmt, black/isort, Go hooks). Install `pre-commit`, `golangci-lint`, and `golang-golang-x-tools` first; hooks can rewrite files, so rerun until clean.
+  - `git commit -s` → DCO sign-off. Commit subjects use scoped prefixes such as `feat(kagent):`, `fix(plex):`, `docs(agents):`.
+- Markdown is checked with `.github/linters/.markdown-lint.yml` (long lines and duplicate headings are allowed); there is no YAML schema checker in CI.
+- For Application changes, compare the rendered chart against the values overlay you edited; no CI job renders Helm templates.
+- There is no Helm/Kubernetes lint job and no Go unit-test job in CI; validation is local plus review.
+- The full apply is human-run after merge: `rg -l '^kind:\s*(Application|ApplicationSet)$' apps --glob '*.yaml' | xargs -r -n1 kubectl apply -f`. Do not run it from an agent session.
+
+## Repo map
+
+- `apps/` — Argo CD Applications by stack, with optional `values/` overlays.
+- `charts/` — local Helm charts, including `halogen`, `kagent-stack`, `garden-map`, `foundry`, and the servarr family. Check each Application's `spec.source` before editing: several apps use external charts instead.
+- `.github/` — reusable container build workflow, path-scoped Jetson/NPU image builds, linters config, and monthly Dependabot updates.
+- `manifests/` — cluster bootstrap and operations applied outside Argo CD.
+- `grafana/` — K3s, Jetson, and Halogen dashboard JSON.
+- `jetson-exporter/` — Python Prometheus exporter with DaemonSet, Service, and ServiceMonitor.
+- `npu-device-plugin/` — Go Rockchip NPU device plugin and privileged DaemonSet.
+- `scripts/` — one-off operations scripts (Tailscale relay IP updater).
+- `README.md`, `JETSON.md` — build narrative and Jetson flashing/kernel setup; useful history, not current-state authority.
+
+## Cluster quick facts
+
+- Control plane: `npu01`, `npu02` (Rockchip NPU nodes), plus `orinnx01` (Jetson) as the third etcd voter; `orinnx02` is another Jetson worker. `framework-desktop` has an AMD Radeon gfx1151 and 64 GB RAM; `framework-13-laptop` is the other amd64 worker.
+- Static node addresses from README: `npu01.local` 192.168.0.41, `npu02.local` 192.168.0.44, `orinnx01.local` 192.168.0.15, `orinnx02.local` 192.168.0.14.
+- Kubernetes 1.37 is a live-only observation (upgrade commit 17a447f); no manifest pins it and README's table still says v1.30.6. kube-vip provides the API VIP `10.0.0.253:6443`; there is no MetalLB.
+- Tailscale is the ingress controller; hosts live under `*.tail79a5c8.ts.net`. `pin-*` ProxyClasses co-locate ingress proxies with backends: Halogen and kagent on `framework-desktop`, Plex/servarr on `framework-13-laptop`, Grafana on `orinnx01`, Argo CD and Open WebUI on `npu01`. There is one peer relay and a CronJob that updates its WAN IP.
+- Device plugins are split by accelerator: NVIDIA for Jetsons, AMD/ROCm for `framework-desktop`, and the Rockchip plugin for the NPU nodes with toleration `npu=enabled:NoSchedule`.
+- The Tailscale connector advertises `10.42.0.0/15`, `10.43.0.0/16`, `192.168.0.0/24` and `192.168.0.245/32`; CoreDNS forwards `ts.net` to the operator service.
+- Longhorn is the default StorageClass (`defaultDataPath: /storage`, `-b 4096` mkfs, network policies disabled). Synology CSI classes are `synology-csi-nfs-retain/-delete` and `iscsi-retain`; SMB and `iscsi-delete` are disabled. Jetson Longhorn PVCs need the rebuilt `iscsi_tcp.ko` described in `JETSON.md`.
+- etcd backups run as per-node CronJobs in `manifests/etcd-snapshot-backup.yaml` with seven-day retention. The restore procedure (k3s cluster reset) has never been rehearsed; treat it as human-only.
+
+## LLM inference: Halogen
+
+- Halogen is the inference engine. Chart `charts/halogen`, Application `apps/ai/halogen.yaml`, namespace `ollama`; image `ghcr.io/peonist-ai/halogen-flash-server:0.21.0`, model `halogen-qwen3.8-27b` (ht4 checkpoint), 262144-token context.
+- OpenAI-compatible API at `http://halogen.ollama.svc.cluster.local:8731/v1` (Tailscale host `halogen`). The kagent provider points at it. Ingress is a ClusterIP service on port 8731 pinned to `pin-framework-desktop`.
+- Model artifacts live on the 150 GiB `ollama-data` PVC at `/root/.ollama`; the checkpoint, tokenizer and vision tower paths are pinned by `HALOGEN_*` values. Do not infer concurrency from commit titles — tracked `HALOGEN_KV_SLOTS` is 4.
+- One replica on `framework-desktop` with one AMD GPU and 56Gi requests and limits (Guaranteed QoS). Four KV slots, prompt cache 2, and a 64 GiB disk cache on the `ollama-data` PVC; weights stay locked. Liveness `failureThreshold: 40` because HTTP probes cannot see D-state stalls.
+- Configuration is `HALOGEN_*` environment variables in `charts/halogen/values.yaml`, rendered into the `halogen-config` ConfigMap. A ServiceMonitor scrapes `/metrics` every 5s; benchmark numbers for the switch are in the Halogen section of README.
+- Parked for rollback, not active: `apps/ai/ollama.yaml` (replicaCount 0), llama.cpp (replicas 0), and vLLM (automated sync disabled). `manifests/cleaners.yaml` prunes zero-replica Deployments nightly; tracked ones come back via Argo CD.
+
+## In-cluster agents: kagent
+
+- Deployed from `apps/platform/values/kagent.yaml` through the local `charts/kagent-stack` wrapper (kagent 1.0.1 from OCI), namespace `kagent`; UI exposed as `kagent-ui` over Tailscale.
+- Default provider is OpenAI-compatible pointing at Halogen `/v1`, key from `ollama-dummy-key`, model `halogen-qwen3.8-27b`. A gVisor worker pool `kagent-default` runs harnesses for kagent, Codex, and Claude; the database is CNPG with `kagent-postgres-*` Secrets and snapshots go to S3.
+- `charts/kagent-stack/templates/agents.yaml` defines two agents: `local-halogen` (GitHub MCP only) and `local-halogen-admin` (Context7, GitHub, Kubernetes read-only, and Argo CD MCPs). Both use the `halogen-qwen3.8-27b-terse` ModelConfig and literally hardcoded namespace `kagent`.
+- Tooling is coupled: adding an MCP tool means updating the RemoteMCPServer, the AgentTemplate tool list, and the matching EgressPolicy together. Policies cover Halogen, `mcp.context7.com`, `api.githubcopilot.com`, `github.com`, the Kubernetes MCP and Argo CD MCP origins; missing egress is the usual reason a tool fails.
+- ModelConfigs are the base chatCompletions definition (7200s timeout, streaming), a responses-API variant, and the `:terse` alias. The provider default still uses the non-terse model name.
+- Remote MCP servers use `STREAMABLE_HTTP` with a 30s timeout and `terminateOnClose`; GitHub auth comes from the `github-mcp-pat` Secret.
+- Separate Applications provide Kubernetes MCP read-only and read-write access in namespace `kubernetes-mcp`; the read-write one has no ingress. Do not grant it to an agent without a human decision.
+- CRD Applications (`kagent-crds`, `substrate-crds`, `substrate-atelet`, `substrate`) must sync before workloads; several use `ServerSideApply`.
+- Live-only state, not in git: the `:terse` LoRA adapter installed on the `ollama-data` PVC, the `argocd-mcp-server` Service, and the `github-mcp-pat` Secret. A fresh cluster will not have them automatically.
+
+## Stale docs and traps
+
+- README still describes the removed OpenCode app and chart, an old Tailscale `egress` ProxyGroup, and a pre-1.37 node/version table; it also links to nonexistent `apps/longhorn-app.yaml` and `manifests/samba-shares.yaml`. `apps/README.md` still suggests a MetalLB LoadBalancer patch. Trust the manifests.
+- `charts/servarr/sabnzbd/` and its restart schedule remain even though the Application was deleted. `charts/servarr/plex/values.yaml` pins Plex's nodeSelector to `framework-desktop`; the active Plex Application overrides both nodeSelector and Tailscale proxy-class to `framework-13-laptop`. The Application wins.
+- `apps/ai/llama-cpp.yaml` has a finalizer string missing the `argocd.` prefix. Do not copy it into new Applications.
+- Git values sources must stay on `targetRevision: main`; several past fixes were for pinned drift. Grafana is pinned to 11.6.16 because older versions lost alert-rule `guid` values after a schema migration.
+- Argo CD ImageUpdater CRs write digest changes back for garden-map, servarr and platform apps; check the updater before hand-editing those image tags.
+- `charts/vllm/values.yaml` notes that ConfigMap key order must match the live object to avoid sync churn. The Jetson exporter image only rebuilds when its Dockerfile, `exporter.py`, or `requirements.txt` changes — changes to its helper scripts do not trigger a build.
+- Dashboard JSON is imported into Grafana; editing a file here does not change the live dashboard until a human re-imports it.
+
+## Definition of done
+
+- Relevant checks above pass, with results reported; the commit is signed off and stages only intended files.
+- No secrets, no live cluster changes, and no new pins to branches other than `main`.
+- The PR explains what changed and states that a human must sync Argo CD after merge. If you changed behavior described in README, update both files in the same PR.
+- Keep this file alive: add a line when an agent repeats a mistake or a review finds missing context, and remove claims that stop being true.
+- When cluster state is ambiguous or an action is destructive, stop and ask instead of guessing.

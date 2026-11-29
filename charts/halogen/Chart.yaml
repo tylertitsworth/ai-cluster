@@ -1,10 +1,10 @@
 apiVersion: v2
-name: opencode
-description: OpenCode headless server
+name: halogen
+description: Halogen inference server (Qwen3.8-27B GGUF benchmark)
 type: application
 version: 0.1.0
-appVersion: "1.18.15"
+appVersion: "0.21.0"
 dependencies:
   - name: app-template
-    version: 3.x.x
+    version: 3.5.1
     repository: https://bjw-s-labs.github.io/helm-charts/

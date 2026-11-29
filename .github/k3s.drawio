@@ -57,23 +57,6 @@
         <mxCell id="VHyo4Mx954nrEdvIQ4dY-10" value="Subnet Router" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=top;labelPosition=center;verticalLabelPosition=bottom;align=center;" parent="1" vertex="1">
           <mxGeometry x="830" y="120" width="20" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="VHyo4Mx954nrEdvIQ4dY-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" parent="1" source="VHyo4Mx954nrEdvIQ4dY-12" target="VHyo4Mx954nrEdvIQ4dY-8" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="VHyo4Mx954nrEdvIQ4dY-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startArrow=classic;startFill=1;" parent="1" source="VHyo4Mx954nrEdvIQ4dY-12" target="VHyo4Mx954nrEdvIQ4dY-19" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="VHyo4Mx954nrEdvIQ4dY-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="1" source="VHyo4Mx954nrEdvIQ4dY-12" target="VHyo4Mx954nrEdvIQ4dY-25" edge="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="645" y="220" />
-              <mxPoint x="550" y="220" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="VHyo4Mx954nrEdvIQ4dY-12" value="Open-Webui" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
-          <mxGeometry x="585" y="230" width="120" height="60" as="geometry" />
-        </mxCell>
         <mxCell id="VHyo4Mx954nrEdvIQ4dY-16" value="WikiJS" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
           <mxGeometry x="135" y="230" width="120" height="60" as="geometry" />
         </mxCell>

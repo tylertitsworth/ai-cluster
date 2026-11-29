@@ -1,0 +1,17 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: kagent-postgres
+  namespace: kagent
+spec:
+  instances: 1
+  storage:
+    size: 10Gi
+    storageClass: longhorn
+  enableSuperuserAccess: true
+  bootstrap:
+    initdb:
+      database: kagent
+      owner: kagent
+      secret:
+        name: kagent-postgres-app

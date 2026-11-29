@@ -6,7 +6,7 @@ app-template:
 
       pod:
         nodeSelector:
-          kubernetes.io/hostname: framework-13-laptop
+          kubernetes.io/hostname: orinnx02.local
 
       containers:
         main:
@@ -67,7 +67,7 @@ app-template:
                 identifier: main
                 port: http
       annotations:
-        tailscale.com/proxy-class: "pin-framework-13-laptop"
+        tailscale.com/proxy-class: "pin-orinnx02"
         tailscale.com/funnel: "true"
       tls:
         - hosts:

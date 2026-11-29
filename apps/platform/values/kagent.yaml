@@ -53,7 +53,7 @@ kagent:
     sandboxClass: gvisor
     template:
       nodeSelector:
-        kubernetes.io/hostname: framework-desktop
+        kubernetes.io/arch: amd64
 
   harnesses:
     enabled: true

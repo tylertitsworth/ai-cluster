@@ -13,10 +13,15 @@ spec:
         - name: bootstrap
           image: postgres:16
           env:
-            - name: KAGENT_PASSWORD
+            - name: SUPERUSER_USER
               valueFrom:
                 secretKeyRef:
-                  name: kagent-postgres-app
+                  name: kagent-postgres-superuser
+                  key: username
+            - name: SUPERUSER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-postgres-superuser
                   key: password
             - name: SUBSTRATE_PASSWORD
               valueFrom:
@@ -28,8 +33,9 @@ spec:
             - -ec
           args:
             - |
-              export PGPASSWORD="$KAGENT_PASSWORD"
-              until psql -h kagent-postgres-rw -U kagent -d kagent -c 'select 1' >/dev/null 2>&1; do sleep 5; done
+              export PGPASSWORD="$SUPERUSER_PASSWORD"
+              export PGHOST=kagent-postgres-rw PGUSER="$SUPERUSER_USER" PGDATABASE=postgres
+              until psql -Atqc 'select 1' >/dev/null 2>&1; do sleep 5; done
               for role in kagent_owner kagent_readwrite substrate_owner substrate_readwrite; do
                 if ! psql -Atqc "select 1 from pg_roles where rolname='$role'" | grep -q 1; then
                   psql -v ON_ERROR_STOP=1 -c "CREATE ROLE $role NOLOGIN"

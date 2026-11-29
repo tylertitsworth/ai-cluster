@@ -59,7 +59,7 @@ kagent:
     enabled: true
     snapshotLocation: s3://ate-snapshots/kagent/
     kagent:
-      enabled: true
+      enabled: false
     codex:
       enabled: true
     claude:

@@ -25,7 +25,7 @@ My 2nd RK1 install had a slight hiccup with the fan cable getting in the way of 
 
 I spent about ~$1600 for all of the parts to make this cluster, including the case that is going to come at the end of January.
 
-1x [Turing Pi 2.5.2](https://turingpi.com/product/turing-pi-2-5/)
+1x [Turing Pi 2.5.2](https://turingpi.com/product/turing-pi-2-5-2/)
 
 > With [24pin PSU](https://turingpi.com/product/pico-psu/)
 
@@ -53,9 +53,7 @@ I spent about ~$1600 for all of the parts to make this cluster, including the ca
 
 ### BMC
 
-Powering on the board gave a satisfying light-up, and before long, I was able to access the BMC at `turingpi.local`. With the default credentials being `root/turing`, I had a sigh of relief that everything was working as intended and I could power on a node without issue.
-
-I quickly found that switching to an SSH connection was much more convenient because the BMC doesn't actually refresh the state of the nodes on the board. All it does is send commands via an API. This might seem like a small thing, but what it means in reality is that the web UI doesn't actually tell you whether your nodes are on/off. It also lacks a [UART](https://docs.turingpi.com/docs/tpi-uart) log output, which is necessary for any kind of debugging.
+Powering on the board gave a satisfying light-up, and before long, I was able to access the BMC at `turingpi.local`. With the default credentials being `root/turing`, I had a sigh of relief that everything was working as intended. I quickly found that switching to an SSH connection was much more convenient because the BMC doesn't actually refresh the state of the nodes on the board. All it does is send commands via an API. This might seem like a small thing, but what it means in reality is that the web UI doesn't actually tell you whether your nodes are on/off. It also lacks a [UART](https://docs.turingpi.com/docs/tpi-uart) log output, which is necessary for any kind of debugging.
 
 ## Flashing & OS Setup
 
@@ -89,7 +87,7 @@ Afterwards, you get something like this:
 
 ```txt
 $ kubectl get node -o wide
-NAME             STATUS   ROLES                  AGE    VERSION        INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+NAME             STATUS   ROLES                  AGE    VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
 npu01.local      Ready    control-plane,master   55d    v1.30.6+k3s1   192.168.0.41   <none>        Ubuntu 22.04.5 LTS   5.10.160-rockchip   containerd://1.7.22-k3s1
 npu02.local      Ready    control-plane          55d    v1.30.6+k3s1   192.168.0.44   <none>        Ubuntu 22.04.5 LTS   5.10.160-rockchip   containerd://1.7.22-k3s1
 orinnx01.local   Ready    worker                 7d4h   v1.30.6+k3s1   192.168.0.15   <none>        Ubuntu 22.04.5 LTS   5.15.148-tegra      containerd://1.7.22-k3s1
@@ -98,7 +96,7 @@ orinnx02.local   Ready    worker                 7d5h   v1.30.6+k3s1   192.168.0
 
 > The RK1's have the label `node-type=npu` and the Jetson `node-type=jetson`. This will be important later.
 
-I also needed to [uninstall](https://docs.k3s.io/installation/uninstall) k3s-agent a couple of times to get the naming I wanted just right.
+I also needed to [uninstall](https://docs.turingpi.com/docs/turing-rk1-flashing-os) k3s-agent a couple of times to get the naming I wanted just right.
 
 ### Networking
 
@@ -155,6 +153,7 @@ kubectl -n tailscale delete cronjob tailscale-relay-updater
 kubectl -n tailscale delete rolebinding tailscale-relay-updater
 kubectl -n tailscale delete role tailscale-relay-updater
 kubectl -n tailscale delete serviceaccount tailscale-relay-updater
+kubectl -n tailscale delete service tailscale-relay-updater
 ```
 
 ### Nvidia Device Plugin
@@ -271,12 +270,6 @@ Afterwards I wrote some dashboards:
 
 Because of how Prometheus is deployed, it's managed by a [`Prometheus`](https://github.com/prometheus-operator/prometheus-operator?tab=readme-ov-file#customresourcedefinitions) CRD. A [`ServiceMonitor`](https://prometheus-operator.dev/docs/developer/getting-started/#using-servicemonitors) has to contain the label `prometheus: monitoring-kube-prometheus-prometheus` in order to be picked up by prometheus and exist on the same namespace that prometheus was deployed on.
 
-#### Logs
-
-Logs are aggregated by [Loki](https://grafana.com/docs/loki/latest/) with the [loki-stack](https://github.com/grafana/helm-charts/tree/main/charts/loki-stack) chart. The stack deploys [Promtail](https://grafana.com/docs/loki/latest/send-data/promtail/). Promtail is the metric aggregator for Loki, which then formats and forwards those logs to Grafana for viewing. To add Loki as a datasource in Grafana, simply add a new Loki datasource and it give it the the connection url `http://loki:3100`.
-
-Grafana's Loki datasource makes it easy to pull up logs for anything running on the cluster without reaching for `kubectl` and `k9s` every time.
-
 ### Other Applications
 
 A few smaller things that don't need their own full section:
@@ -302,14 +295,6 @@ A few things grew up around the stack once it was clear it wasn't going anywhere
 - **A `RestartSchedule` CRD** (`charts/restart-operator-crds/`, using the [restart-operator](#other-applications) above) handles the handful of apps that just need a periodic kick — qBittorrent-VPN every 3 hours to keep its VPN connection healthy, Plex weekly on Sunday mornings.
 
 And since Plex needed real hardware for transcoding, the cluster grew a fifth node for it: `framework-desktop`, an amd64 box with an AMD GPU, running the [ROCm device plugin](https://rocm.github.io/k8s-device-plugin) so Plex (and qBittorrent-VPN, for networking reasons) can actually use it. It's the only non-ARM node in the cluster.
-
-### Open WebUI
-
-[Open WebUI](https://github.com/open-webui/open-webui) is a playground for Large Language Models and is primarily used in conjunction with [Ollama](https://ollama.com/).
-
-It was with Open WebUI where I originally found the ISCSI issue with the Nvidia Jetson node because I wanted to add Persistence to Ollama since I was testing out models and if the container failed with an OOM error I wouldn't have to re-download everything all over again.
-
-Open WebUI is a great place to store data for RAG usage and test out new tools/functions in a sandbox environment. It has a lot of way to hook up tools like [Stable Diffusion](https://stabledifffusion.com/), Web Search, [Whisper](https://openai.com/index/whisper/), etc.
 
 ### vLLM
 

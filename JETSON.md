@@ -23,7 +23,7 @@ Finally, the entire process is very specific. Because we're using an unsupported
 
 ### USB
 
-I spent more than a week just trying to connect the board to my PC. The first sign that things were going wrong was that it wasn't clear which USB port was the correct port for flashing the Jetson, and the instructions don't tell you to put the device in `flash` mode, but instead in `device` mode.
+I spent more than a week just trying to connect the board to my PC. The first sign that things were going wrong was that it wasn't clear which USB port was the correct port for flashing, and the instructions don't tell you to put the device in `flash` mode, but instead in `device` mode.
 
 Furthermore, the order of operations is very specific, and I didn't expect this at first:
 
@@ -80,7 +80,7 @@ I ran deviceQuery again and it succeeded. All that pain for 1 GPU.
 
 ## ISCSI
 
-My journey with the Jetson wasn't over, after adding it to the cluster I was able to make use of the GPU just fine. I found a wonderful repository of [Jetson Container](https://github.com/dusty-nv/jetson-containers) and started working on the [Jetson Exporter](/jetson-exporter/README.md). However when I tried to setup Open-WebUI I ran into an issue. Longhorn, the storage provider I'm using was failing to attach a volume to the PVC I wanted to create for Ollama.
+My journey with the Jetson wasn't over, after adding it to the cluster I was able to make use of the GPU just fine. I found a wonderful repository of [Jetson Container](https://github.com/dusty-nv/jetson-containers) and started working on the [Jetson Exporter](/jetson-exporter/README.md). However when I tried to set up a PVC for Ollama I ran into an issue. Longhorn, the storage provider I'm using was failing to attach a volume to the PVC I wanted to create.
 
 The main goal of having a PVC for Ollama was to have persistence for the models that are downloaded. If Ollama is restarted it could just load models that were already stored. This was my first attempt at actually using a PVC on my Jetson node and I realized that something was wrong. No PVCs could be attached on that node and it left the PVC indefinetly in `Pending`.
 
@@ -156,7 +156,7 @@ sudo echo "iscsi_tcp" | sudo tee -a /etc/module # load the module on reboot
 
 # Step 12: Verify the module is loaded
 dmesg | tail                            # Check kernel logs for confirmation that the module loaded successfully
-lsmod | grep iscsi_tcp                  # Ensure the module is listed as loaded
+lsmod | grep iscsi_tcp                  # Ensure the iscsi_tcp module is listed as loaded
 
 # Step 13: (Optional) Reboot the system (if the kernel was updated)
 sudo reboot

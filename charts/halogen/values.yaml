@@ -80,7 +80,7 @@ app-template:
                 fieldRef:
                   fieldPath: metadata.name
             - name: LOG_DIR
-              value: /var/log/containers
+              value: /var/log/pods
             - name: PORT
               value: "8732"
             - name: STALE_SECONDS
@@ -150,15 +150,16 @@ app-template:
         # HALOGEN_DOWNLOAD fetches NPU programs into /models/npu; keep them off the container layer.
         - path: /models
     # Runtime container logs are on the host; expose them read-only to the sidecar.
+    # /var/log/containers holds symlinks into /var/log/pods, so mount the latter.
     halogen-logs:
       enabled: true
       type: hostPath
-      hostPath: /var/log/containers
+      hostPath: /var/log/pods
       hostPathType: Directory
       advancedMounts:
         halogen:
           inflight-exporter:
-            - path: /var/log/containers
+            - path: /var/log/pods
               readOnly: true
     inflight-script:
       enabled: true

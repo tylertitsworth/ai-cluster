@@ -72,6 +72,12 @@ class TestInFlightExporter(unittest.TestCase):
             missing = str(Path(tmp) / "smoke_ollama_main-zzz.log")
             self.assertEqual(exporter.select_log([missing, str(existing)]), str(existing))
 
+    def test_log_pattern_matches_the_pod_log_directory(self):
+        self.assertEqual(
+            exporter.log_pattern("/var/log/pods", "halogen-abc"),
+            "/var/log/pods/*_halogen-abc_*/main/*.log",
+        )
+
     def test_observe_waits_for_a_scrape_to_finish(self):
         tracker = exporter.TokenTracker()
         started = threading.Event()

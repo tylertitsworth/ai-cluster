@@ -12,6 +12,7 @@ npu-device-plugin/bin/
 npu-device-plugin/pkg/
 .cursor/
 files/
+!charts/halogen/files/
 CLAUDE.md
 *.tgz
 .worktrees/

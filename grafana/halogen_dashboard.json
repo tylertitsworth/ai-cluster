@@ -140,7 +140,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "min(halogen:engine_up)",
+          "expr": "min(halogen:engine_up) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -225,7 +225,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "min(up{job=~\"halogen.*\"})",
+          "expr": "min(up{job=~\"halogen.*\"}) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -290,12 +290,12 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(halogen:requests_total[1m]) * 60",
+          "expr": "sum(increase(halogen:requests_total[$__range])) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
       ],
-      "title": "Requests/min",
+      "title": "Requests",
       "type": "stat"
     },
     {
@@ -303,7 +303,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "Completed/published decode tokens in the selected range. A long-running request may be generating without moving this tile; zero means no published tokens, not necessarily idle.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -355,12 +355,12 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(llamacpp:tokens_predicted_total[1m])",
+          "expr": "sum(increase(llamacpp:tokens_predicted_total[$__range])) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
       ],
-      "title": "Decode tok/s",
+      "title": "Decode tokens",
       "type": "stat"
     },
     {
@@ -368,7 +368,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "Completed/published prefill tokens in the selected range. A long-running request may be generating without moving this tile; zero means no published tokens, not necessarily idle.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -420,12 +420,12 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(llamacpp:prompt_tokens_total[1m])",
+          "expr": "sum(increase(llamacpp:prompt_tokens_total[$__range])) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
       ],
-      "title": "Prefill tok/s",
+      "title": "Prefill tokens",
       "type": "stat"
     },
     {
@@ -493,7 +493,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(llamacpp:requests_deferred)",
+          "expr": "max(llamacpp:requests_deferred) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -568,7 +568,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(llamacpp:kv_cache_usage_ratio)",
+          "expr": "max(llamacpp:kv_cache_usage_ratio) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -641,7 +641,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:busy_for_seconds)",
+          "expr": "max(halogen:busy_for_seconds) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -726,7 +726,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(max(halogen:engine_up) == 0 or min(up{job=~\"halogen.*\"}) == 0 or max(halogen:cache_stats_age_seconds) > 30 or max(halogen:kv_pool_waiting_for_room) > 0 or max(halogen:queue_wait_longest_seconds) > 1) or vector(0)",
+          "expr": "clamp_max((max(halogen:engine_up) == 0 or min(up{job=~\"halogen.*\"}) == 0 or max(halogen:cache_stats_age_seconds) > 30 or max(halogen:kv_pool_waiting_for_room) > 0 or max(halogen:queue_wait_longest_seconds) > 1 or absent(halogen:engine_up) or absent(up{job=~\"halogen.*\"})), 1) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -792,7 +792,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "halogen:build_info",
+          "expr": "halogen:build_info or vector(0)",
           "format": "table",
           "instant": true,
           "refId": "A"
@@ -833,7 +833,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Wall-clock token rates from counters; includes idle time. 1m window over a 5s scrape.",
+      "description": "Completed/published tokens per second, averaged over a 5m window. The log-derived series comes from engine progress lines at ~30s granularity and does not exactly match Halogen's completion counter. Zero means no published tokens, not necessarily idle.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -918,9 +918,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(llamacpp:tokens_predicted_total[1m])) or vector(0)",
+          "expr": "max(increase(llamacpp:tokens_predicted_total[5m])) / 300 or vector(0)",
           "format": "time_series",
-          "legendFormat": "decode tok/s",
+          "legendFormat": "decode tokens/s",
           "range": true,
           "refId": "A"
         },
@@ -930,9 +930,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(llamacpp:prompt_tokens_total[1m])) or vector(0)",
+          "expr": "max(increase(llamacpp:prompt_tokens_total[5m])) / 300 or vector(0)",
           "format": "time_series",
-          "legendFormat": "prefill tok/s",
+          "legendFormat": "prefill tokens/s",
           "range": true,
           "refId": "B"
         },
@@ -942,11 +942,23 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:prompt_tokens_cached_total[1m])) or vector(0)",
+          "expr": "max(increase(halogen:prompt_tokens_cached_total[5m])) / 300 or vector(0)",
           "format": "time_series",
-          "legendFormat": "cached prompt tok/s",
+          "legendFormat": "cached prompt tokens/s",
           "range": true,
           "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "sum(increase(halogen:generated_tokens_total[5m])) / 300 or vector(0)",
+          "format": "time_series",
+          "legendFormat": "log-derived decode tokens/s",
+          "range": true,
+          "refId": "D"
         }
       ],
       "title": "Token throughput",
@@ -1059,9 +1071,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:requests_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:requests_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "requests/min",
+          "legendFormat": "requests/5m",
           "range": true,
           "refId": "A"
         },
@@ -1071,7 +1083,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max((rate(llamacpp:prompt_seconds_total[1m]) + rate(llamacpp:tokens_predicted_seconds_total[1m])) / clamp_min(rate(halogen:requests_total[1m]), 1e-9)) or vector(0)",
+          "expr": "max((increase(llamacpp:prompt_seconds_total[5m]) + increase(llamacpp:tokens_predicted_seconds_total[5m])) / clamp_min(increase(halogen:requests_total[5m]), 1e-9)) or vector(0)",
           "format": "time_series",
           "legendFormat": "mean service time (s)",
           "range": true,
@@ -1099,7 +1111,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "decode tokens/s over that scrape window. It resets on every read, so Prometheus must be the only reader. Zero means idle; use Token throughput for continuous rates.",
+      "description": "Completed/published decode tokens per second of published decode time over 5m. A long-running request may be generating without moving this panel; zero means no published tokens, not necessarily idle.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1180,9 +1192,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(llamacpp:predicted_tokens_seconds)",
+          "expr": "max(increase(llamacpp:tokens_predicted_total[5m]) / clamp_min(increase(llamacpp:tokens_predicted_seconds_total[5m]), 1e-9)) or vector(0)",
           "format": "time_series",
-          "legendFormat": "decode tok/s",
+          "legendFormat": "decode tokens/s",
           "range": true,
           "refId": "A"
         }
@@ -1195,7 +1207,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "prefill tokens/s over that scrape window. It resets on every read and falls to zero when idle; use Token throughput for continuous rates.",
+      "description": "Completed/published prefill tokens per second of published prompt time over 5m. A long-running request may be generating without moving this panel; zero means no published tokens, not necessarily idle.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1276,9 +1288,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(llamacpp:prompt_tokens_seconds)",
+          "expr": "max(increase(llamacpp:prompt_tokens_total[5m]) / clamp_min(increase(llamacpp:prompt_seconds_total[5m]), 1e-9)) or vector(0)",
           "format": "time_series",
-          "legendFormat": "prefill tok/s",
+          "legendFormat": "prefill tokens/s",
           "range": true,
           "refId": "A"
         }
@@ -1660,7 +1672,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:kv_pool_waiting_for_room)",
+          "expr": "max(halogen:kv_pool_waiting_for_room) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -1835,12 +1847,12 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(halogen:queue_gave_up_total[1m]) * 60",
+          "expr": "sum(increase(halogen:queue_gave_up_total[$__range])) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
       ],
-      "title": "Gave up/min",
+      "title": "Gave up",
       "type": "stat"
     },
     {
@@ -1933,9 +1945,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:queue_gave_up_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:queue_gave_up_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "gave up/min",
+          "legendFormat": "gave up/5m",
           "range": true,
           "refId": "A"
         },
@@ -1945,9 +1957,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:gpu_queues_evicted_seconds_total[1m])) or vector(0)",
+          "expr": "max(increase(halogen:gpu_queues_evicted_seconds_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "GPU queue stalls (s/s)",
+          "legendFormat": "GPU stall seconds/5m",
           "range": true,
           "refId": "B"
         }
@@ -1960,7 +1972,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Time per second spent evicting GPU queues due to host memory pressure.",
+      "description": "Seconds spent evicting GPU queues in the selected range.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1976,7 +1988,7 @@
               }
             ]
           },
-          "unit": "short"
+          "unit": "s"
         },
         "overrides": []
       },
@@ -2012,12 +2024,12 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(halogen:gpu_queues_evicted_seconds_total[1m])",
+          "expr": "sum(increase(halogen:gpu_queues_evicted_seconds_total[$__range])) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
       ],
-      "title": "GPU stalls (s/s)",
+      "title": "GPU stall time (s)",
       "type": "stat"
     },
     {
@@ -2123,7 +2135,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:prompt_tokens_cached_total[1m]) / clamp_min(rate(halogen:prompt_tokens_cached_total[1m]) + rate(llamacpp:prompt_tokens_total[1m]), 1e-9)) or vector(0)",
+          "expr": "max(increase(halogen:prompt_tokens_cached_total[5m]) / clamp_min(increase(halogen:prompt_tokens_cached_total[5m]) + increase(llamacpp:prompt_tokens_total[5m]), 1e-9)) or vector(0)",
           "format": "time_series",
           "legendFormat": "prompt token hit rate",
           "range": true,
@@ -2135,7 +2147,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:cache_hits_total[1m]) / clamp_min(rate(halogen:cache_hits_total[1m]) + rate(halogen:cache_misses_total[1m]), 1e-9)) or vector(0)",
+          "expr": "max(increase(halogen:cache_hits_total[5m]) / clamp_min(increase(halogen:cache_hits_total[5m]) + increase(halogen:cache_misses_total[5m]), 1e-9)) or vector(0)",
           "format": "time_series",
           "legendFormat": "lookup hit rate",
           "range": true,
@@ -2235,9 +2247,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:cache_evicted_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:cache_evicted_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "evictions/min",
+          "legendFormat": "evictions/5m",
           "range": true,
           "refId": "A"
         },
@@ -2247,9 +2259,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:cache_last_message_rewrites_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:cache_last_message_rewrites_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "rewrites/min",
+          "legendFormat": "rewrites/5m",
           "range": true,
           "refId": "B"
         },
@@ -2259,9 +2271,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:cache_disk_hits_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:cache_disk_hits_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "disk hits/min",
+          "legendFormat": "disk hits/5m",
           "range": true,
           "refId": "C"
         },
@@ -2271,14 +2283,14 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:cache_disk_cut_back_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:cache_disk_cut_back_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "cut-backs/min",
+          "legendFormat": "cut-backs/5m",
           "range": true,
           "refId": "D"
         }
       ],
-      "title": "Cache activity per minute",
+      "title": "Cache activity",
       "type": "timeseries"
     },
     {
@@ -2338,7 +2350,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:cache_entries)",
+          "expr": "max(halogen:cache_entries) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -2403,7 +2415,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:cache_bytes)",
+          "expr": "max(halogen:cache_bytes) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -2476,7 +2488,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:cache_stats_age_seconds)",
+          "expr": "max(halogen:cache_stats_age_seconds) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -2561,7 +2573,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:cache_disk_enabled)",
+          "expr": "max(halogen:cache_disk_enabled) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -2636,7 +2648,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(halogen:cache_disk_bytes) / clamp_min(max(halogen:cache_disk_budget_bytes), 1)",
+          "expr": "max(halogen:cache_disk_bytes) / clamp_min(max(halogen:cache_disk_budget_bytes), 1) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -2701,7 +2713,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum(increase(halogen:cache_prompt_tokens_saved_total[$__range]))",
+          "expr": "sum(increase(halogen:cache_prompt_tokens_saved_total[$__range])) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -2829,7 +2841,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:draft_tokens_accepted_total[1m]) / clamp_min(rate(halogen:draft_tokens_total[1m]), 1e-9)) or vector(0)",
+          "expr": "max(increase(halogen:draft_tokens_accepted_total[5m]) / clamp_min(increase(halogen:draft_tokens_total[5m]), 1e-9)) or vector(0)",
           "format": "time_series",
           "legendFormat": "acceptance rate",
           "range": true,
@@ -2841,9 +2853,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:draft_tokens_total[1m])) or vector(0)",
+          "expr": "max(increase(halogen:draft_tokens_total[5m])) / 300 or vector(0)",
           "format": "time_series",
-          "legendFormat": "draft tok/s",
+          "legendFormat": "draft tokens/s",
           "range": true,
           "refId": "B"
         },
@@ -2853,9 +2865,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:draft_tokens_accepted_total[1m])) or vector(0)",
+          "expr": "max(increase(halogen:draft_tokens_accepted_total[5m])) / 300 or vector(0)",
           "format": "time_series",
-          "legendFormat": "accepted draft tok/s",
+          "legendFormat": "accepted draft tokens/s",
           "range": true,
           "refId": "C"
         }
@@ -2953,9 +2965,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(sum by (adapter) (rate(halogen:adapter_requests_total[1m])) * 60) or vector(0)",
+          "expr": "max(sum by (adapter) (increase(halogen:adapter_requests_total[5m]))) or vector(0)",
           "format": "time_series",
-          "legendFormat": "adapter {{adapter}} /min",
+          "legendFormat": "adapter {{adapter}} /5m",
           "range": true,
           "refId": "A"
         },
@@ -2965,9 +2977,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:structured_requests_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:structured_requests_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "structured /min",
+          "legendFormat": "structured /5m",
           "range": true,
           "refId": "B"
         },
@@ -2977,9 +2989,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:strict_tool_requests_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:strict_tool_requests_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "strict tools /min",
+          "legendFormat": "strict tools /5m",
           "range": true,
           "refId": "C"
         },
@@ -2989,9 +3001,9 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(rate(halogen:strict_tools_unenforced_total[1m]) * 60) or vector(0)",
+          "expr": "max(increase(halogen:strict_tools_unenforced_total[5m])) or vector(0)",
           "format": "time_series",
-          "legendFormat": "strict unenforced /min",
+          "legendFormat": "strict unenforced /5m",
           "range": true,
           "refId": "D"
         }
@@ -3857,6 +3869,245 @@
       ],
       "title": "Totals in selected range",
       "type": "row"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 76},
+      "id": 52,
+      "panels": [],
+      "title": "Efficiency and ROI",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Share of requests that resumed from the prompt cache in the selected range.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "percentunit"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 0, "y": 77},
+      "id": 53,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:cache_hits_total[$__range])) / clamp_min(sum(increase(halogen:cache_hits_total[$__range])) + sum(increase(halogen:cache_misses_total[$__range])), 1e-9)) and (sum(increase(halogen:cache_hits_total[$__range])) + sum(increase(halogen:cache_misses_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Cache hit rate",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Prompt tokens covered by the cache per token actually processed in the selected range.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 6, "y": 77},
+      "id": 54,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:prompt_tokens_cached_total[$__range])) / clamp_min(sum(increase(llamacpp:prompt_tokens_total[$__range])), 1e-9)) and (sum(increase(llamacpp:prompt_tokens_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Tokens saved per processed",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Share of draft tokens accepted by the target model in the selected range.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "percentunit"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 12, "y": 77},
+      "id": 55,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:draft_tokens_accepted_total[$__range])) / clamp_min(sum(increase(halogen:draft_tokens_total[$__range])), 1e-9)) and (sum(increase(halogen:draft_tokens_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Draft acceptance",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Share of short-list draft tokens that stayed on the list in the selected range.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "percentunit"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 18, "y": 77},
+      "id": 56,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:draft_list_tokens_total[$__range]) - increase(halogen:draft_list_misses_total[$__range])) / clamp_min(sum(increase(halogen:draft_list_tokens_total[$__range])), 1e-9)) and (sum(increase(halogen:draft_list_tokens_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Draft list hit rate",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Cache hit rate (0-1) and tokens saved per processed token, both over 5m windows.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 8, "gradientMode": "none", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "scaleDistribution": {"type": "linear"}, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "decimals": 2, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 80},
+      "id": 57,
+      "options": {"legend": {"calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"hideZeros": false, "mode": "multi", "sort": "desc"}},
+      "pluginVersion": "11.6.16",
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:cache_hits_total[5m])) / clamp_min(sum(increase(halogen:cache_hits_total[5m])) + sum(increase(halogen:cache_misses_total[5m])), 1e-9)) and (sum(increase(halogen:cache_hits_total[5m])) + sum(increase(halogen:cache_misses_total[5m])) > 0) or vector(0)", "format": "time_series", "legendFormat": "cache hit rate (0-1)", "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:prompt_tokens_cached_total[5m])) / clamp_min(sum(increase(llamacpp:prompt_tokens_total[5m])), 1e-9)) and (sum(increase(llamacpp:prompt_tokens_total[5m])) > 0) or vector(0)", "format": "time_series", "legendFormat": "tokens saved per processed", "refId": "B"}
+      ],
+      "title": "Cache efficiency",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 88},
+      "id": 58,
+      "panels": [],
+      "title": "Saturation and latency",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Free fraction of the engine KV pool and of the front-end reserved pool. Zero means no data, not full usage.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 8, "gradientMode": "none", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "scaleDistribution": {"type": "linear"}, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "decimals": 2, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "percentunit"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 89},
+      "id": 59,
+      "options": {"legend": {"calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"hideZeros": false, "mode": "multi", "sort": "desc"}},
+      "pluginVersion": "11.6.16",
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(1 - max(llamacpp:kv_cache_usage_ratio)) or vector(0)", "format": "time_series", "legendFormat": "engine KV free", "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(1 - sum(halogen:kv_pool_reserved_tokens) / clamp_min(sum(halogen:kv_pool_positions), 1e-9)) and (sum(halogen:kv_pool_positions) > 0) or vector(0)", "format": "time_series", "legendFormat": "front-end reserved free", "refId": "B"}
+      ],
+      "title": "KV headroom",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Requests that waited a second or more for a slot, and their total wait seconds, per 5m window.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 8, "gradientMode": "none", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "scaleDistribution": {"type": "linear"}, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "decimals": 2, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 89},
+      "id": 60,
+      "options": {"legend": {"calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"hideZeros": false, "mode": "multi", "sort": "desc"}},
+      "pluginVersion": "11.6.16",
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:queue_waited_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "requests waited/5m", "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:queue_wait_seconds_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "wait seconds/5m", "refId": "B"}
+      ],
+      "title": "Queue wait rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Requests currently being processed by the engine.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 0, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 0, "y": 97},
+      "id": 61,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(llamacpp:requests_processing) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Requests in flight",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Seconds spent waiting per completed request in the selected range. Zero means no waits or no requests.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 2, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "s"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 6, "y": 97},
+      "id": 62,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(halogen:queue_wait_seconds_total[$__range])) / clamp_min(sum(increase(halogen:requests_total[$__range])), 1e-9)) and (sum(increase(halogen:requests_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Mean queue wait",
+      "type": "stat"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {"h": 1, "w": 24, "x": 0, "y": 100},
+      "id": 63,
+      "panels": [],
+      "title": "Workload mix",
+      "type": "row"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Published decode tokens per completed request in the selected range.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 0, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 0, "y": 101},
+      "id": 64,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(llamacpp:tokens_predicted_total[$__range])) / clamp_min(sum(increase(halogen:requests_total[$__range])), 1e-9)) and (sum(increase(halogen:requests_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Output tokens per request",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Published prefill tokens per published decode token in the selected range; workload shape, not a latency measure.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 3, "w": 6, "x": 6, "y": 101},
+      "id": 65,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "horizontal", "percentChangeColorMode": "standard", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+      "pluginVersion": "11.6.16",
+      "targets": [{"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "(sum(increase(llamacpp:prompt_tokens_total[$__range])) / clamp_min(sum(increase(llamacpp:tokens_predicted_total[$__range])), 1e-9)) and (sum(increase(llamacpp:tokens_predicted_total[$__range])) > 0) or vector(0)", "format": "time_series", "refId": "A"}],
+      "title": "Prefill:decode ratio",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Share of completed requests that used a JSON schema, strict tools, an adapter or had a flagged tool result, per 5m.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 8, "gradientMode": "none", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "scaleDistribution": {"type": "linear"}, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "decimals": 2, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "percentunit"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 104},
+      "id": 66,
+      "options": {"legend": {"calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"hideZeros": false, "mode": "multi", "sort": "desc"}},
+      "pluginVersion": "11.6.16",
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "clamp_max((sum(increase(halogen:structured_requests_total[5m])) / clamp_min(sum(increase(halogen:requests_total[5m])), 1e-9)) and (sum(increase(halogen:requests_total[5m])) > 0), 1) or vector(0)", "format": "time_series", "legendFormat": "structured", "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "clamp_max((sum(increase(halogen:strict_tool_requests_total[5m])) / clamp_min(sum(increase(halogen:requests_total[5m])), 1e-9)) and (sum(increase(halogen:requests_total[5m])) > 0), 1) or vector(0)", "format": "time_series", "legendFormat": "strict tools", "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "clamp_max((sum(increase(halogen:adapter_requests_total[5m])) / clamp_min(sum(increase(halogen:requests_total[5m])), 1e-9)) and (sum(increase(halogen:requests_total[5m])) > 0), 1) or vector(0)", "format": "time_series", "legendFormat": "adapter", "refId": "C"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "clamp_max((sum(increase(halogen:agent_guard_tainted_requests_total[5m])) / clamp_min(sum(increase(halogen:requests_total[5m])), 1e-9)) and (sum(increase(halogen:requests_total[5m])) > 0), 1) or vector(0)", "format": "time_series", "legendFormat": "guard tainted", "refId": "D"}
+      ],
+      "title": "Feature mix",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
+      "description": "Agent guard activity per 5m. All zero means the guard is idle, not that scraping failed.",
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisBorderShow": false, "axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "barAlignment": 0, "drawStyle": "line", "fillOpacity": 8, "gradientMode": "none", "hideFrom": {"legend": false, "tooltip": false, "viz": false}, "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "scaleDistribution": {"type": "linear"}, "showPoints": "never", "spanNulls": false, "stacking": {"group": "A", "mode": "none"}, "thresholdsStyle": {"mode": "off"}}, "decimals": 0, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "green"}]}, "unit": "short"},
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 104},
+      "id": 67,
+      "options": {"legend": {"calcs": ["mean", "max", "lastNotNull"], "displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"hideZeros": false, "mode": "multi", "sort": "desc"}},
+      "pluginVersion": "11.6.16",
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:agent_guard_results_screened_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "screened", "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:agent_guard_results_flagged_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "flagged", "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:agent_guard_calls_held_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "calls held", "refId": "C"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:agent_guard_screen_errors_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "screen errors", "refId": "D"},
+        {"datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}, "editorMode": "code", "expr": "max(increase(halogen:agent_guard_tainted_requests_total[5m])) or vector(0)", "format": "time_series", "legendFormat": "tainted requests", "refId": "E"}
+      ],
+      "title": "Agent guard health",
+      "type": "timeseries"
     }
   ],
   "preload": false,

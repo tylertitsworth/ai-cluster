@@ -61,6 +61,39 @@ app-template:
               cpu: "8"
               memory: "56Gi"
 
+        # Read-only progress signal derived from the engine's container log.
+        # No changes to Halogen's image, command, or /metrics endpoint.
+        inflight-exporter:
+          image:
+            repository: python
+            tag: "3.12-alpine"
+            pullPolicy: IfNotPresent
+          command:
+            - python3
+          args:
+            - /opt/inflight/inflight_exporter.py
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: LOG_DIR
+              value: /var/log/containers
+            - name: PORT
+              value: "8732"
+            - name: STALE_SECONDS
+              value: "90"
+          ports:
+            - name: metrics
+              containerPort: 8732
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+
       pod:
         hostIPC: true
         terminationGracePeriodSeconds: 60
@@ -81,6 +114,11 @@ app-template:
       ports:
         http:
           port: 8731
+        metrics:
+          port: 8732
+          targetPort: 8732
+          protocol: HTTP
+          primary: false
 
   ingress:
     main:
@@ -109,6 +147,26 @@ app-template:
         - path: /root/.ollama
         # HALOGEN_DOWNLOAD fetches NPU programs into /models/npu; keep them off the container layer.
         - path: /models
+    # Runtime container logs are on the host; expose them read-only to the sidecar.
+    halogen-logs:
+      enabled: true
+      type: hostPath
+      hostPath: /var/log/containers
+      hostPathType: Directory
+      advancedMounts:
+        halogen:
+          inflight-exporter:
+            - path: /var/log/containers
+              readOnly: true
+    inflight-script:
+      enabled: true
+      type: configMap
+      name: halogen-inflight-exporter
+      advancedMounts:
+        halogen:
+          inflight-exporter:
+            - path: /opt/inflight
+              readOnly: true
 
   serviceMonitor:
     main:
@@ -121,6 +179,9 @@ app-template:
           app.kubernetes.io/instance: halogen
       endpoints:
         - port: http
+          path: /metrics
+          interval: 5s
+        - port: metrics
           path: /metrics
           interval: 5s
 

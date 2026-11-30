@@ -64,6 +64,14 @@ class TestInFlightExporter(unittest.TestCase):
             os.utime(new, (2, 2))
             self.assertEqual(exporter.select_log([str(new), str(old)]), str(new))
 
+    def test_select_log_ignores_paths_that_disappear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            existing = Path(tmp) / "smoke_ollama_main-aaa.log"
+            existing.write_text("old")
+            os.utime(existing, (2, 2))
+            missing = str(Path(tmp) / "smoke_ollama_main-zzz.log")
+            self.assertEqual(exporter.select_log([missing, str(existing)]), str(existing))
+
     def test_observe_waits_for_a_scrape_to_finish(self):
         tracker = exporter.TokenTracker()
         started = threading.Event()

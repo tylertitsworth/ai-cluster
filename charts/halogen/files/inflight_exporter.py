@@ -79,7 +79,12 @@ class MetricsHandler(BaseHTTPRequestHandler):
 
 
 def select_log(matches):
-    return max(matches, key=os.path.getmtime) if matches else None
+    def mtime(path):
+        try:
+            return os.path.getmtime(path)
+        except OSError:
+            return 0
+    return max(matches, key=mtime) if matches else None
 
 
 def tail_logs(log_dir, pod_name, tracker):

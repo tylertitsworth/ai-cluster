@@ -64,6 +64,8 @@ app-template:
         # Read-only progress signal derived from the engine's container log.
         # No changes to Halogen's image, command, or /metrics endpoint.
         inflight-exporter:
+          # Keep main first so kubectl logs/exec default to Halogen; app-template sorts container keys alphabetically.
+          dependsOn: main
           image:
             repository: python
             tag: "3.12-alpine"

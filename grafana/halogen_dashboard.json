@@ -469,7 +469,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Completed/published decode tokens in the selected range. A long-running request may be generating without moving this tile; zero means no published tokens, not necessarily idle.",
+      "description": "Published decode tokens in the selected range, falling back to log-derived progress when no tokens have been published yet. The log-derived counter is approximate and updates at ~30s granularity; zero means neither source reported tokens.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -521,7 +521,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum(increase(llamacpp:tokens_predicted_total[$__range])) or vector(0)",
+          "expr": "(sum(increase(llamacpp:tokens_predicted_total[$__range])) > 0) or (sum(increase(halogen:generated_tokens_total[$__range])) > 0) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -833,7 +833,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Completed/published tokens per second, averaged over a 5m window. The log-derived series comes from engine progress lines at ~30s granularity and does not exactly match Halogen's completion counter. Zero means no published tokens, not necessarily idle.",
+      "description": "Published tokens per second averaged over a 5m window, with log-derived decode progress as a fallback when published decode tokens are zero. The log-derived counter comes from engine progress lines at ~30s granularity and does not exactly match Halogen's completion counter. Zero means neither source reported tokens.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -918,7 +918,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(increase(llamacpp:tokens_predicted_total[5m])) / 300 or vector(0)",
+          "expr": "(max(increase(llamacpp:tokens_predicted_total[5m])) / 300 > 0) or (sum(increase(halogen:generated_tokens_total[5m])) / 300 > 0) or vector(0)",
           "format": "time_series",
           "legendFormat": "decode tokens/s",
           "range": true,
@@ -947,18 +947,6 @@
           "legendFormat": "cached prompt tokens/s",
           "range": true,
           "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "editorMode": "code",
-          "expr": "sum(increase(halogen:generated_tokens_total[5m])) / 300 or vector(0)",
-          "format": "time_series",
-          "legendFormat": "log-derived decode tokens/s",
-          "range": true,
-          "refId": "D"
         }
       ],
       "title": "Token throughput",
@@ -1111,7 +1099,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Completed/published decode tokens per second of published decode time over 5m. A long-running request may be generating without moving this panel; zero means no published tokens, not necessarily idle.",
+      "description": "Published decode tokens per second of published decode time over 5m, falling back to log-derived wall-clock tokens/s when published decode tokens are zero. The log-derived counter updates at ~30s granularity and does not exactly match Halogen's completion counter. Zero means neither source reported tokens.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1192,7 +1180,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "max(increase(llamacpp:tokens_predicted_total[5m]) / clamp_min(increase(llamacpp:tokens_predicted_seconds_total[5m]), 1e-9)) or vector(0)",
+          "expr": "(max(increase(llamacpp:tokens_predicted_total[5m]) / clamp_min(increase(llamacpp:tokens_predicted_seconds_total[5m]), 1e-9)) > 0) or (sum(increase(halogen:generated_tokens_total[5m])) / 300 > 0) or vector(0)",
           "format": "time_series",
           "legendFormat": "decode tokens/s",
           "range": true,

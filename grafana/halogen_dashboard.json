@@ -238,7 +238,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Engine probe failed, scrape down, cache report stale, KV pool waiting, or queue waits long. Plotted values may be stale.",
+      "description": "Engine probe failed, scrape down, cache report stale, KV pool waiting, or queue waits long. Also flags when published decode tokens stall while log-derived halogen:generated_tokens_total keeps advancing, and while the Halogen container is not ready. The log-derived counter is approximate and does not exactly match Halogen's completion counter; plotted values may be stale.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -310,7 +310,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "clamp_max((max(halogen:engine_up) == 0 or min(up{job=~\"halogen.*\"}) == 0 or max(halogen:cache_stats_age_seconds) > 30 or max(halogen:kv_pool_waiting_for_room) > 0 or max(halogen:queue_wait_longest_seconds) > 1 or absent(halogen:engine_up) or absent(up{job=~\"halogen.*\"})), 1) or vector(0)",
+          "expr": "$halogenDegraded",
           "format": "time_series",
           "refId": "A"
         }
@@ -5046,6 +5046,26 @@
         "refresh": 1,
         "regex": "",
         "type": "datasource"
+      },
+      {
+        "description": "1 while the Halogen main container is not ready; 0 when ready or the kube-state signal is absent.",
+        "hide": 2,
+        "name": "halogenRestarting",
+        "options": [],
+        "query": "(max(1 - kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) > bool 0) or (absent(kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) or vector(0))",
+        "refresh": 1,
+        "skipUrlSync": true,
+        "type": "custom"
+      },
+      {
+        "description": "1 when the engine probe, scrape, cache, KV pool, or queue is degraded, published decode tokens stall while log-derived tokens advance, or the Halogen container is not ready; otherwise 0.",
+        "hide": 2,
+        "name": "halogenDegraded",
+        "options": [],
+        "query": "clamp_max(((max(halogen:engine_up) == bool 0) or vector(0)) + ((min(up{job=~\"halogen.*\"}) == bool 0) or vector(0)) + ((max(halogen:cache_stats_age_seconds) > bool 30) or vector(0)) + ((max(halogen:kv_pool_waiting_for_room) > bool 0) or vector(0)) + ((max(halogen:queue_wait_longest_seconds) > bool 1) or vector(0)) + (absent(halogen:engine_up) or vector(0)) + (absent(up{job=~\"halogen.*\"}) or vector(0)) + (((increase(halogen:generated_tokens_total[5m]) > bool 0) and (increase(llamacpp:tokens_predicted_total[5m]) == bool 0)) or vector(0)) + ((max(1 - kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) > bool 0) or (absent(kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) or vector(0))), 1)",
+        "refresh": 1,
+        "skipUrlSync": true,
+        "type": "custom"
       }
     ]
   },

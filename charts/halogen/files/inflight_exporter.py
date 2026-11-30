@@ -87,8 +87,12 @@ def select_log(matches):
     return max(matches, key=mtime) if matches else None
 
 
+def log_pattern(log_dir, pod_name):
+    return os.path.join(log_dir, f"*_{pod_name}_*", "main", "*.log")
+
+
 def tail_logs(log_dir, pod_name, tracker):
-    pattern = os.path.join(log_dir, f"{pod_name}_ollama_main-*.log")
+    pattern = log_pattern(log_dir, pod_name)
     path = None
     handle = None
     inode = None

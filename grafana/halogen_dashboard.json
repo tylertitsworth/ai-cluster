@@ -5055,7 +5055,7 @@
         "query": "(max(1 - kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) > bool 0) or (absent(kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) or vector(0))",
         "refresh": 1,
         "skipUrlSync": true,
-        "type": "custom"
+        "type": "constant"
       },
       {
         "description": "1 when the engine probe, scrape, cache, KV pool, or queue is degraded, published decode tokens stall while log-derived tokens advance, or the Halogen container is not ready; otherwise 0.",
@@ -5065,7 +5065,7 @@
         "query": "clamp_max(((max(halogen:engine_up) == bool 0) or vector(0)) + ((min(up{job=~\"halogen.*\"}) == bool 0) or vector(0)) + ((max(halogen:cache_stats_age_seconds) > bool 30) or vector(0)) + ((max(halogen:kv_pool_waiting_for_room) > bool 0) or vector(0)) + ((max(halogen:queue_wait_longest_seconds) > bool 1) or vector(0)) + (absent(halogen:engine_up) or vector(0)) + (absent(up{job=~\"halogen.*\"}) or vector(0)) + (((increase(halogen:generated_tokens_total[5m]) > bool 0) and (increase(llamacpp:tokens_predicted_total[5m]) == bool 0)) or vector(0)) + ((max(1 - kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) > bool 0) or (absent(kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) or vector(0))), 1)",
         "refresh": 1,
         "skipUrlSync": true,
-        "type": "custom"
+        "type": "constant"
       }
     ]
   },

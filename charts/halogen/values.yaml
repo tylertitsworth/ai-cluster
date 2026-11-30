@@ -71,9 +71,11 @@ app-template:
             tag: "3.12-alpine"
             pullPolicy: IfNotPresent
           command:
-            - python3
-          args:
-            - /opt/inflight/inflight_exporter.py
+            - sh
+            - -c
+            - |
+              pip install prometheus-client
+              python3 /opt/inflight/inflight_exporter.py
           env:
             - name: POD_NAME
               valueFrom:

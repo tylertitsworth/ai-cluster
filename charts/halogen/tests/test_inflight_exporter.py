@@ -8,10 +8,19 @@ import time
 import unittest
 from pathlib import Path
 
+from prometheus_client import CollectorRegistry, Counter, Gauge
+
 SCRIPT = Path(__file__).resolve().parents[1] / "files" / "inflight_exporter.py"
 spec = importlib.util.spec_from_file_location("inflight_exporter", SCRIPT)
 exporter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(exporter)
+
+
+def make_tracker():
+    registry = CollectorRegistry()
+    counter = Counter("test_generated_tokens_total", "test", registry=registry)
+    gauge = Gauge("test_inflight_generated_tokens", "test", registry=registry)
+    return exporter.TokenTracker(counter=counter, gauge=gauge), counter, gauge
 
 
 class TestInFlightExporter(unittest.TestCase):
@@ -21,38 +30,40 @@ class TestInFlightExporter(unittest.TestCase):
         self.assertIsNone(exporter.parse_log_line("serve_api: mtp 8394 tok"))
 
     def test_first_observation_only_sets_baseline(self):
-        tracker = exporter.TokenTracker()
-        self.assertEqual(tracker.observe(128, 4336), 0)
-        self.assertEqual(tracker.observe(128, 4757), 421)
+        tracker, counter, gauge = make_tracker()
+        tracker.observe(128, 4336)
+        self.assertEqual(counter._value.get(), 0)
+        tracker.observe(128, 4757)
+        self.assertEqual(counter._value.get(), 421)
 
-    def test_render_emits_monotonic_counter_and_gauge(self):
-        tracker = exporter.TokenTracker()
+    def test_observe_updates_counter_and_gauge(self):
+        tracker, counter, gauge = make_tracker()
         tracker.observe(128, 4336)
         tracker.observe(128, 4757)
-        text = tracker.render()
-        self.assertIn("halogen:generated_tokens_total 421", text)
-        self.assertIn("halogen:inflight_generated_tokens 4757", text)
-        self.assertIn("# TYPE halogen:generated_tokens_total counter", text)
-        self.assertIn("# TYPE halogen:inflight_generated_tokens gauge", text)
+        self.assertEqual(counter._value.get(), 421)
+        self.assertEqual(gauge._value.get(), 4757)
 
     def test_stale_requests_drop_out_of_the_gauge(self):
-        tracker = exporter.TokenTracker()
+        tracker, counter, gauge = make_tracker()
         tracker.observe(128, 4336)
         tracker.entries[128] = (4336, time.time() - 91)
-        self.assertIn("halogen:inflight_generated_tokens 0", tracker.render())
+        tracker.observe(129, 10)
+        self.assertEqual(gauge._value.get(), 10)
 
     def test_backward_count_never_produces_a_negative_delta(self):
-        tracker = exporter.TokenTracker()
+        tracker, counter, gauge = make_tracker()
         tracker.observe(128, 4757)
-        self.assertEqual(tracker.observe(128, 100), 0)
+        tracker.observe(128, 100)
+        self.assertEqual(counter._value.get(), 0)
 
     def test_reset_drops_baselines_when_a_new_log_file_appears(self):
-        tracker = exporter.TokenTracker()
+        tracker, counter, gauge = make_tracker()
         tracker.observe(128, 4757)
         tracker.reset()
-        self.assertEqual(tracker.observe(128, 100), 0)
-        self.assertEqual(tracker.observe(128, 150), 50)
-        self.assertEqual(tracker.total, 50)
+        tracker.observe(128, 100)
+        tracker.observe(128, 150)
+        self.assertEqual(counter._value.get(), 50)
+        self.assertEqual(gauge._value.get(), 150)
 
     def test_select_log_prefers_the_most_recently_written_file(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -79,7 +90,7 @@ class TestInFlightExporter(unittest.TestCase):
         )
 
     def test_observe_waits_for_a_scrape_to_finish(self):
-        tracker = exporter.TokenTracker()
+        tracker, counter, gauge = make_tracker()
         started = threading.Event()
 
         def hold_lock():

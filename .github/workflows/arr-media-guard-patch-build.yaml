@@ -1,0 +1,22 @@
+name: build-arr-media-guard-patch-container
+permissions:
+  contents: read
+  packages: write
+on:
+  workflow_dispatch: null
+  push:
+    branches:
+      - main
+    paths:
+      - 'arr-media-guard-patch/**'
+  pull_request:
+    paths:
+      - 'arr-media-guard-patch/**'
+jobs:
+  build:
+    uses: ./.github/workflows/build-container.yaml
+    with:
+      image: arr-media-guard-patch
+      context: arr-media-guard-patch
+      dockerfile: ./arr-media-guard-patch/Dockerfile
+      platforms: linux/amd64

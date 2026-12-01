@@ -55,7 +55,9 @@ app-template:
       containers:
         main:
           image:
-            repository: ghcr.io/samwiseg0/arr-media-guard
+            # Patched upstream image: ignores EPERM from killing its children.
+            # Revert to ghcr.io/samwiseg0/arr-media-guard once upstream does.
+            repository: ghcr.io/tylertitsworth/arr-media-guard-patch
             tag: latest
             pullPolicy: Always
 

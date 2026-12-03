@@ -29,8 +29,8 @@ grafana:
       login_attribute_path: preferred_username
       name_attribute_path: name
       role_attribute_path: >-
-        contains(entitlements[*], 'Admin') && 'Admin'
-        || contains(entitlements[*], 'Editor') && 'Editor'
+        contains(entitlements[*], 'Grafana Admin') && 'Admin'
+        || contains(entitlements[*], 'Grafana Editor') && 'Editor'
         || 'Viewer'
       role_attribute_strict: false
       allow_assign_grafana_admin: false

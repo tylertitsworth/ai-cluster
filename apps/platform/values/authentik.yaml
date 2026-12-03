@@ -58,6 +58,10 @@ global:
       readOnly: true
 
 server:
+  # fsGroup makes kubelet chown the Longhorn volume to the image's gid; without
+  # it uid 1000 cannot create /media/media on a root-owned volume root.
+  securityContext:
+    fsGroup: 1000
   volumes:
     - name: authentik-media
       persistentVolumeClaim:

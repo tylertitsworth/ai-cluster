@@ -35,6 +35,8 @@ grafana:
       role_attribute_strict: false
       allow_assign_grafana_admin: false
       skip_org_role_sync: false
+    auth:
+      oauth_allow_insecure_email_lookup: true
     security:
       allow_embedding: true
     server:

@@ -9,6 +9,10 @@
 
 authentik:
   secret_key: file:///authentik-secret/secret_key
+  storage:
+    media:
+      file:
+        path: /media
   error_reporting:
     enabled: false
   postgresql:
@@ -17,6 +21,22 @@ authentik:
     user: authentik
     password: file:///authentik-postgres-app/password
     port: 5432
+
+# Application icons and other uploads are only enabled when the media dir is a
+# real mount; on the server only, because the worker runs on another node.
+additionalObjects:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: authentik-media
+      namespace: authentik
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: longhorn
+      resources:
+        requests:
+          storage: 1Gi
 
 # Mount the pre-created Secrets into both the server and worker pods.
 global:
@@ -38,6 +58,13 @@ global:
       readOnly: true
 
 server:
+  volumes:
+    - name: authentik-media
+      persistentVolumeClaim:
+        claimName: authentik-media
+  volumeMounts:
+    - name: authentik-media
+      mountPath: /media
   resources:
     requests:
       memory: 512Mi

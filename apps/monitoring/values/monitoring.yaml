@@ -11,11 +11,8 @@ grafana:
   image:
     tag: "11.6.16"
   assertNoLeakedSecrets: false
-  # Client ID/secret live in the live-only Secret `grafana-oidc` (keys
-  # GF_AUTH_GENERIC_OAUTH_CLIENT_ID / _CLIENT_SECRET) in namespace grafana.
   envFromSecret: grafana-oidc
   grafana.ini:
-    # Anonymous stays on (Viewer) until OIDC login is verified over Tailscale.
     auth.anonymous:
       enabled: true
       org_role: Viewer
@@ -26,13 +23,11 @@ grafana:
       auto_login: false
       scopes: openid profile email entitlements
       auth_url: https://authentik.tail79a5c8.ts.net/application/o/authorize/
-      token_url: https://authentik.tail79a5c8.ts.net/application/o/token/
-      api_url: https://authentik.tail79a5c8.ts.net/application/o/userinfo/
+      token_url: http://authentik-server.authentik.svc.cluster.local/application/o/token/
+      api_url: http://authentik-server.authentik.svc.cluster.local/application/o/userinfo/
       signout_redirect_url: https://authentik.tail79a5c8.ts.net/application/o/grafana/end-session/
       login_attribute_path: preferred_username
       name_attribute_path: name
-      # App entitlements in Authentik map to Grafana org roles; everyone else
-      # (and anything unmapped) is a Viewer.
       role_attribute_path: >-
         contains(entitlements[*], 'Admin') && 'Admin'
         || contains(entitlements[*], 'Editor') && 'Editor'

@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: profilarr-authentik
+  namespace: authentik
+  labels:
+    stack: servarr
+  annotations:
+    tailscale.com/proxy-class: "pin-framework-13-laptop"
+spec:
+  ingressClassName: tailscale
+  rules:
+    - host: profilarr
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: authentik-server
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - profilarr

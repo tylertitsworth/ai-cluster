@@ -80,6 +80,7 @@ server:
     ingressClassName: tailscale
     annotations:
       tailscale.com/proxy-class: "pin-orinnx01"
+      tailscale.com/funnel: "true"
     hosts:
       - authentik
     paths:

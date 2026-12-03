@@ -226,7 +226,6 @@ One of the first orders of business is to replace the existing longhorn configur
 
 ![ArgoCD Dashboard](https://github.com/user-attachments/assets/20945b0c-00af-4e87-b83a-c391df75a6cd)
 
-
 > The ArgoCD Dashboard
 
 Each application's manifest lives under [apps/](./apps/), grouped into one subdirectory per `stack` label (`ai/`, `games/`, `gpu/`, `home/`, `monitoring/`, `platform/`, `servarr/`); its values file, if it has one, lives in that stack's `values/` subdirectory named after the app. Adding a new application is just about finding a helm chart and customizing to fit the cluster before deploying it using ArgoCD's UI. Once we've completed the deployment and like our configuration, we can modify the application manifest to use the file in this repo as a values file for the application:
@@ -261,7 +260,6 @@ Afterwards I wrote some dashboards:
 
 ![K3s Dashboard](https://github.com/user-attachments/assets/0b1ac428-6650-4c96-b646-49ea1f4ed127)
 
-
 > K3s Cluster [Dashboard](./grafana/k3s_dashboard.json)
 
 ![Jetson Dashboard](https://github.com/user-attachments/assets/b8b9978f-0acb-440f-a573-404d32c72ee2)
@@ -278,6 +276,7 @@ A few smaller things that don't need their own full section:
 - **[KubeRay](https://github.com/ray-project/kuberay)** — the Ray operator + API server, for running Ray clusters on top of k3s instead of standing up dedicated hardware for it.
 - **[kubernetes-mcp-server](https://github.com/containers/kubernetes-mcp-server)** — exposes an MCP server over Tailscale so an LLM client can query the cluster directly instead of me pasting `kubectl` output into a chat window.
 - **[restart-operator](https://olramde.github.io/restart-operator)** — a small third-party operator (amd64-only, so it only runs on framework-desktop) for scheduling pod restarts on a cron.
+- **[Authentik](https://goauthentik.io/)** — self-hosted identity provider, exposed at `authentik` over Tailscale and backed by a CNPG Postgres cluster. The Authentik and Postgres secrets are pre-created in the `authentik` namespace, not stored in git.
 - **[Foundry VTT](https://foundryvtt.com/)** — a virtual tabletop for running D&D-style games, deployed as an umbrella chart pulling in the upstream `foundry-vtt` chart plus a Tailscale ingress template.
 - **[Pi-hole](https://pi-hole.net/)** — network-wide ad blocking.
 - **[Terraria](https://terraria.org/)** — a dedicated game server, exposed directly over Tailscale via the `tailscale.com/expose` Service annotation instead of an `Ingress`, since it isn't HTTP.

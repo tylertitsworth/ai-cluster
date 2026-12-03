@@ -1,0 +1,67 @@
+# Authentik chart values (goauthentik/authentik, pinned in the Application).
+#
+# Secrets are pre-created in the `authentik` namespace, never stored here:
+#   authentik-secret       -> secret_key (AUTHENTIK_SECRET_KEY, 50+ chars)
+#   authentik-postgres-app -> username/password for the CNPG app role
+# A human must create both before the first sync (see the PR / README).
+#
+# Authentik reads this block as AUTHENTIK_* environment variables.
+
+authentik:
+  secret_key: file:///authentik-secret/secret_key
+  error_reporting:
+    enabled: false
+  postgresql:
+    host: authentik-postgres-rw.authentik.svc.cluster.local
+    name: authentik
+    user: authentik
+    password: file:///authentik-postgres-app/password
+    port: 5432
+
+# Mount the pre-created Secrets into both the server and worker pods.
+global:
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: "true"
+  volumes:
+    - name: authentik-secret
+      secret:
+        secretName: authentik-secret
+    - name: authentik-postgres-app
+      secret:
+        secretName: authentik-postgres-app
+  volumeMounts:
+    - name: authentik-secret
+      mountPath: /authentik-secret
+      readOnly: true
+    - name: authentik-postgres-app
+      mountPath: /authentik-postgres-app
+      readOnly: true
+
+server:
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 100m
+    limits:
+      memory: 2Gi
+  ingress:
+    enabled: true
+    ingressClassName: tailscale
+    annotations:
+      tailscale.com/proxy-class: "pin-orinnx01"
+    hosts:
+      - authentik
+    paths:
+      - /
+    pathType: Prefix
+    tls:
+      - hosts:
+          - authentik
+
+worker:
+  resources:
+    requests:
+      memory: 512Mi
+      cpu: 100m
+    limits:
+      memory: 2Gi

@@ -11,6 +11,7 @@ import (
 var _ dpm.PluginInterface = &Plugin{}
 
 type Plugin struct {
+	pluginapi.UnimplementedDevicePluginServer
 }
 
 func (p *Plugin) GetDevicePluginOptions(ctx context.Context, e *pluginapi.Empty) (*pluginapi.DevicePluginOptions, error) {

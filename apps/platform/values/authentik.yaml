@@ -190,31 +190,6 @@ additionalObjects:
   - apiVersion: networking.k8s.io/v1
     kind: Ingress
     metadata:
-      name: kavita-authentik
-      namespace: authentik
-      labels:
-        stack: servarr
-      annotations:
-        tailscale.com/proxy-class: "pin-orinnx02"
-    spec:
-      ingressClassName: tailscale
-      rules:
-        - host: kavita
-          http:
-            paths:
-              - path: /
-                pathType: Prefix
-                backend:
-                  service:
-                    name: authentik-server
-                    port:
-                      number: 80
-      tls:
-        - hosts:
-            - kavita
-  - apiVersion: networking.k8s.io/v1
-    kind: Ingress
-    metadata:
       name: maintainerr-authentik
       namespace: authentik
       labels:

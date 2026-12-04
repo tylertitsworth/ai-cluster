@@ -19,6 +19,7 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
+            READARR__AUTH__METHOD: External
 
           probes:
             liveness:

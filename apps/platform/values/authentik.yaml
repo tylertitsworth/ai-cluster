@@ -37,6 +37,231 @@ additionalObjects:
       resources:
         requests:
           storage: 1Gi
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: sonarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-orinnx02"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: sonarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - sonarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: radarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-orinnx01"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: radarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - radarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: prowlarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-orinnx01"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: prowlarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - prowlarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: bazarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: bazarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - bazarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: bookshelf-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-orinnx01"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: bookshelf
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - bookshelf
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: maintainerr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: maintainerr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - maintainerr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: profilarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: profilarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - profilarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: tautulli-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: tautulli
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - tautulli
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: fileflows-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-desktop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: fileflows
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - fileflows
 
 # Mount the pre-created Secrets into both the server and worker pods.
 global:

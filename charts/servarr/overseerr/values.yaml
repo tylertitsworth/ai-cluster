@@ -58,7 +58,7 @@ app-template:
 
   ingress:
     main:
-      enabled: false
+      enabled: true
       className: tailscale
       hosts:
         - host: overseerr

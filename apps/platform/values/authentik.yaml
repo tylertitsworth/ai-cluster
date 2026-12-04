@@ -37,13 +37,6 @@ additionalObjects:
       resources:
         requests:
           storage: 1Gi
-  # One Ingress per protected servarr app, routed through the embedded outpost.
-  # They live in the authentik release (not the servarr charts) because an
-  # Ingress backend must be a Service in the same namespace, and the outpost
-  # (`authentik-server`) lives here. The servarr values disable the apps' own
-  # ingresses. Rollout: sync the servarr apps first so their Tailscale proxies
-  # drop, then sync authentik, or two Ingresses briefly claim the same tailnet
-  # hostname.
   - apiVersion: networking.k8s.io/v1
     kind: Ingress
     metadata:

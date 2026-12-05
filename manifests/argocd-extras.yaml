@@ -53,6 +53,11 @@ data:
   policy.default: role:readonly
   policy.csv: |
     g, authentik Admins, role:admin
+    g, Argo CD Editor, role:editor
+    # Editors inherit read and log access from policy.default.
+    p, role:editor, applications, sync, */*, allow
+    p, role:editor, applications, update, */*, allow
+    p, role:editor, applications, action/*, */*, allow
   scopes: '[groups]'
 ---
 apiVersion: monitoring.coreos.com/v1

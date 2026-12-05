@@ -30,6 +30,31 @@ metadata:
 data:
   server.insecure: "true"
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  url: https://argo.tail79a5c8.ts.net
+  oidc.config: |
+    name: Authentik
+    issuer: https://authentik.tail79a5c8.ts.net/application/o/argo-cd/
+    clientID: $argocd-oidc:clientID
+    clientSecret: $argocd-oidc:clientSecret
+    requestedScopes: ["openid", "profile", "email"]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  policy.default: role:readonly
+  policy.csv: |
+    g, authentik Admins, role:admin
+  scopes: '[groups]'
+---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:

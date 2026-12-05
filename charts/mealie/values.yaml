@@ -65,6 +65,25 @@ mealie:
       value: "5"
     - name: SECURITY_USER_LOCKOUT_TIME
       value: "24"
+    # -- Authentik OIDC. Users are provisioned on first login; members of the
+    # -- Authentik admins group get Mealie admin. Local login stays as break-glass.
+    - name: OIDC_AUTH_ENABLED
+      value: "true"
+    - name: OIDC_CONFIGURATION_URL
+      value: https://authentik.tail79a5c8.ts.net/application/o/mealie/.well-known/openid-configuration
+    - name: OIDC_CLIENT_ID
+      value: llXyp5J2j1Me9x6uC17UwyHRjXM-AIN3iL6InTqH3CA
+    - name: OIDC_CLIENT_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: mealie-oidc
+          key: clientSecret
+    - name: OIDC_PROVIDER_NAME
+      value: Authentik
+    - name: OIDC_SIGNUP_ENABLED
+      value: "true"
+    - name: OIDC_ADMIN_GROUP
+      value: authentik Admins
 
     # -- Postgres Variables, to use postgres, change DB_ENGINE to postgres. The other variables are set to use the included postgres database by default.
     - name: DB_ENGINE

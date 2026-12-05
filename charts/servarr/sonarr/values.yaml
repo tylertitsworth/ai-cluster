@@ -20,7 +20,7 @@ app-template:
             PUID: "1000"
             PGID: "1000"
             SONARR__AUTH__METHOD: Oidc
-            SONARR__AUTH__OIDC_AUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/sonarr-oidc/
+            SONARR__AUTH__OIDC_AUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/sonarr/
             SONARR__AUTH__OIDC_CLIENT_ID: A4jTZxR8QaqEBcZ379eaNzF42KXMbjGrWiDs3nV3
             SONARR__AUTH__OIDC_CLIENT_SECRET:
               valueFrom:

@@ -19,7 +19,16 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
-            RADARR__AUTH__METHOD: External
+            RADARR__AUTH__METHOD: Oidc
+            RADARR__AUTH__OIDC_AUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/radarr-oidc/
+            RADARR__AUTH__OIDC_CLIENT_ID: NSm6AA3PK7iE9bz3pfH4txsDKUDx0yc7nKtdL2ZH
+            RADARR__AUTH__OIDC_CLIENT_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: radarr-oidc
+                  key: clientSecret
+            RADARR__AUTH__OIDC_USER_IDENTIFIER: titswortht@gmail.com
+            RADARR__AUTH__OIDC_SCOPES: openid profile email
 
           probes:
             liveness:
@@ -58,7 +67,7 @@ app-template:
 
   ingress:
     main:
-      enabled: false
+      enabled: true
       className: tailscale
       hosts:
         - host: radarr

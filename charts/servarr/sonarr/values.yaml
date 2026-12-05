@@ -19,7 +19,16 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
-            SONARR__AUTH__METHOD: External
+            SONARR__AUTH__METHOD: Oidc
+            SONARR__AUTH__OIDC_AUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/sonarr-oidc/
+            SONARR__AUTH__OIDC_CLIENT_ID: A4jTZxR8QaqEBcZ379eaNzF42KXMbjGrWiDs3nV3
+            SONARR__AUTH__OIDC_CLIENT_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: sonarr-oidc
+                  key: clientSecret
+            SONARR__AUTH__OIDC_USER_IDENTIFIER: titswortht@gmail.com
+            SONARR__AUTH__OIDC_SCOPES: openid profile email
 
           probes:
             liveness:
@@ -58,7 +67,7 @@ app-template:
 
   ingress:
     main:
-      enabled: false
+      enabled: true
       className: tailscale
       hosts:
         - host: sonarr

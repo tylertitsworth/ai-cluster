@@ -20,7 +20,7 @@ app-template:
             PUID: "1000"
             PGID: "1000"
             RADARR__AUTH__METHOD: Oidc
-            RADARR__AUTH__OIDC_AUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/radarr-oidc/
+            RADARR__AUTH__OIDC_AUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/radarr/
             RADARR__AUTH__OIDC_CLIENT_ID: NSm6AA3PK7iE9bz3pfH4txsDKUDx0yc7nKtdL2ZH
             RADARR__AUTH__OIDC_CLIENT_SECRET:
               valueFrom:

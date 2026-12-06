@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/instance: llama-cpp
     app.kubernetes.io/name: llama-cpp
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -25,20 +25,34 @@ spec:
       containers:
         - name: llama-cpp
           image: docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           command: ["/bin/bash", "/config/start.sh"]
           env:
-            - name: OLLAMA_HOST
-              value: "0.0.0.0:11434"
+            - name: LLAMA_CACHE
+              value: /root/.ollama/llamacpp
           ports:
             - containerPort: 11434
               name: http
               protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 360
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
           resources:
-            limits:
-              amd.com/gpu: 1
             requests:
               amd.com/gpu: 1
+              memory: 56Gi
+            limits:
+              amd.com/gpu: 1
+              memory: 56Gi
           securityContext:
             privileged: true
             runAsUser: 0

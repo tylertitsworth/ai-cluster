@@ -4,10 +4,10 @@ metadata:
   name: local-halogen
   namespace: kagent
 spec:
-  description: Local kagent-default harness using in-cluster Halogen
+  description: Local kagent-default harness using in-cluster Qwen4
   modelConfig:
-    name: halogen-qwen3.8-27b-terse
-  systemPrompt: You are a helpful coding assistant running via the kagent-default harness with an in-cluster Halogen model.
+    name: qwen4-35b-a3b
+  systemPrompt: You are a helpful coding assistant running via the kagent-default harness with an in-cluster Qwen4 model.
   tools:
     - mcp:
         server:
@@ -21,7 +21,7 @@ metadata:
   namespace: kagent
 spec:
   egressPolicyRefs:
-    - name: allow-halogen
+    - name: allow-llama-cpp
     - name: allow-github-mcp
   harnessRef:
     name: kagent-default
@@ -35,10 +35,10 @@ metadata:
   name: local-halogen-admin
   namespace: kagent
 spec:
-  description: Admin assistant using kagent-default harness with in-cluster Halogen
+  description: Admin assistant using kagent-default harness with in-cluster Qwen4
   modelConfig:
-    name: halogen-qwen3.8-27b-terse
-  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Halogen model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations.
+    name: qwen4-35b-a3b
+  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations.
   tools:
     - mcp:
         server:
@@ -68,7 +68,7 @@ metadata:
   namespace: kagent
 spec:
   egressPolicyRefs:
-    - name: allow-halogen
+    - name: allow-llama-cpp
     - name: allow-context7-mcp
     - name: allow-github-mcp
     - name: allow-kubernetes-mcp

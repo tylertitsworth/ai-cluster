@@ -10,7 +10,6 @@ data:
     exec /usr/bin/llama-server \
       -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M \
       --alias Qwen4-35B-A3B \
-      --no-mmproj \
       -c 1048576 \
       -np 1 \
       -ngl 999 \

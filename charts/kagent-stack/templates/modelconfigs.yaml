@@ -1,13 +1,13 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
-  name: halogen-qwen3.8-27b
+  name: qwen4-35b-a3b
   namespace: kagent
 spec:
   provider: OpenAI
-  model: halogen-qwen3.8-27b
+  model: Qwen4-35B-A3B
   openAI:
-    baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
+    baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
     apiFormat: chatCompletions
     timeout: 7200
   stream: true
@@ -15,28 +15,14 @@ spec:
 apiVersion: api.kagent.dev/v1alpha3
 kind: ModelConfig
 metadata:
-  name: halogen-qwen3.8-27b-responses
+  name: qwen4-35b-a3b-responses
   namespace: kagent
 spec:
   apiKeySecret: ollama-dummy-key
   apiKeySecretKey: api-key
   provider: OpenAI
-  model: halogen-qwen3.8-27b
+  model: Qwen4-35B-A3B
   openAI:
-    baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
+    baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
     apiFormat: responses
-  stream: true
----
-apiVersion: api.kagent.dev/v1alpha3
-kind: ModelConfig
-metadata:
-  name: halogen-qwen3.8-27b-terse
-  namespace: kagent
-spec:
-  provider: OpenAI
-  model: halogen-qwen3.8-27b:terse
-  openAI:
-    baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
-    apiFormat: chatCompletions
-    timeout: 7200
   stream: true

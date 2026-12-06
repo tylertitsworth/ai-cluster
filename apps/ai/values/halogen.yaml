@@ -1,4 +1,9 @@
 # Override values for the halogen chart (charts/halogen).
 # Chart defaults serve the engine's 27B ht4 checkpoint: the Swift Q6_K GGUF
 # was refused (architecture qwen35, Halogen reads qwen4exp GGUFs only).
-# Leave this file empty so the chart defaults apply.
+# Parked: Qwen4-35B-A3B is served by apps/ai/llamacpp, which needs the single
+# GPU. Scale this to zero and sync before the llama.cpp swap rolls out.
+app-template:
+  controllers:
+    halogen:
+      replicas: 0

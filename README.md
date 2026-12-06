@@ -305,7 +305,7 @@ vLLM is retired now: automated sync is disabled on its Argo app and the chart st
 
 ### Halogen
 
-Halogen is the cluster's current LLM inference engine. It replaced the ollama, vLLM, and llama.cpp setups, and the switch came down to performance: I benchmarked the self-hosted server against the llama.cpp daily driver on framework-desktop, and it won on every axis that mattered for agent work. (The results doc was pulled from the benchmark PR before merge, so the numbers live here.)
+Halogen was the cluster's LLM inference engine until Qwen4-35B-A3B landed. It replaced the ollama, vLLM, and llama.cpp setups, and the switch came down to performance: I benchmarked the self-hosted server against the llama.cpp daily driver on framework-desktop, and it won on every axis that mattered for agent work. (The results doc was pulled from the benchmark PR before merge, so the numbers live here.)
 
 | | Drafted decode | Prefill @ 8K | Prefill @ 32K |
 |---|---:|---:|---:|
@@ -320,6 +320,14 @@ Halogen is the cluster's current LLM inference engine. It replaced the ollama, v
 - vision capabilities
 
 The model is Halogen's ht4 checkpoint (`halogen-qwen3.8-27b`, 12.8 GiB). A LoRA adapter is loaded on top of the base model and it costs about 2.5% of throughput but makes the output more concise, which is worth it since qwen3.8-27b likes to yap.
+
+Halogen is parked now: its Deployment is scaled to zero so the single GPU can serve Qwen4 through llama.cpp.
+
+### llama.cpp / Qwen4
+
+Qwen4-35B-A3B is served by the `llama-cpp` Application (`apps/ai/llama-cpp.yaml`, manifests in `apps/ai/llamacpp/`) on `framework-desktop`, replacing Halogen on the one GPU. `llama-server` downloads `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start and serves the OpenAI-compatible API on `ollama:11434` (Tailscale host `ollama`).
+
+The 1M-token window is native. Qwen4 only grows a KV cache on 10 of its 40 layers, so `q8_0` KV costs about 10.7 GiB instead of 21.5 GiB at FP16; with the ~33 GB weights and a 3 GiB working allowance that lands near 44 GiB, under the node's 56 GB GTT cap. `--ple` keeps the 20B n-gram table on disk, and built-in MTP drafting runs at depth 2. Vision is disabled (`--no-mmproj`) to keep the context budget.
 
 ### OpenCode
 

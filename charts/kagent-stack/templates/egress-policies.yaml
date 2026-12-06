@@ -1,11 +1,11 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy
 metadata:
-  name: allow-halogen
+  name: allow-llama-cpp
   namespace: kagent
 spec:
   destinations:
-    - origin: http://halogen.ollama.svc.cluster.local:8731
+    - origin: http://ollama.ollama.svc.cluster.local:11434
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy

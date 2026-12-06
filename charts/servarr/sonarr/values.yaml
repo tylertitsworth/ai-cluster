@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: lscr.io/linuxserver/sonarr
-            tag: latest
+            tag: 5.0.0-develop
             pullPolicy: Always
 
           env:
@@ -29,6 +29,7 @@ app-template:
                   key: clientSecret
             SONARR__AUTH__OIDCUSERIDENTIFIER: titswortht@gmail.com
             SONARR__AUTH__OIDCSCOPES: openid profile email
+            SONARR__SERVER__TRUSTEDNETWORKS: "10.42.0.0/16"
 
           probes:
             liveness:

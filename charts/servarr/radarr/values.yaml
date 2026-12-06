@@ -29,6 +29,7 @@ app-template:
                   key: clientSecret
             RADARR__AUTH__OIDCUSERIDENTIFIER: titswortht@gmail.com
             RADARR__AUTH__OIDCSCOPES: openid profile email
+            RADARR__SERVER__TRUSTEDNETWORKS: "10.42.0.0/16"
 
           probes:
             liveness:

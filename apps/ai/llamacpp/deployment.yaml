@@ -25,25 +25,20 @@ spec:
       containers:
         - name: llama-cpp
           image: docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv
-          # The tag is rebuilt from llama.cpp master; always pull so a stale cached
-          # build without Qwen4 (needs b12969+) cannot be reused.
           imagePullPolicy: Always
           command: ["/bin/bash", "/config/start.sh"]
           env:
-            # -hf downloads into the ollama-data PVC so restarts reuse the ~33 GB model.
             - name: LLAMA_CACHE
               value: /root/.ollama/llamacpp
           ports:
             - containerPort: 11434
               name: http
               protocol: TCP
-          # /health returns 503 until the model is loaded; the first boot downloads it too.
           startupProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 10
-            # Up to 1h for the first 33 GB download plus load.
             failureThreshold: 360
           readinessProbe:
             httpGet:

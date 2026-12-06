@@ -21,7 +21,9 @@ data:
       -b 2048 \
       -ub 512 \
       --spec-type draft-mtp \
-      --spec-draft-n-max 2 \
+      --spec-draft-hf ggml-org/Qwen4-35B-A3B-GGUF \
+      --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf \
+      --spec-draft-n-max 3 \
       --temp 1.0 \
       --top-p 0.95 \
       --top-k 20 \

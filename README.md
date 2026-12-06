@@ -327,7 +327,7 @@ Halogen is parked now: its Deployment is scaled to zero so the single GPU can se
 
 Qwen4-35B-A3B is served by the `llama-cpp` Application (`apps/ai/llama-cpp.yaml`, manifests in `apps/ai/llamacpp/`) on `framework-desktop`, replacing Halogen on the one GPU. `llama-server` downloads `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start and serves the OpenAI-compatible API on `ollama:11434` (Tailscale host `ollama`).
 
-The 1M-token window is native. Qwen4 only grows a KV cache on 10 of its 40 layers, so `q8_0` KV costs about 10.7 GiB instead of 21.5 GiB at FP16; with the ~33 GB weights and a 3 GiB working allowance that lands near 44 GiB, under the node's 56 GB GTT cap. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` auto-downloads the separate layer-40 MTP sidecar to draft at depth 2. Vision is disabled (`--no-mmproj`) to keep the context budget.
+The 1M-token window is native. Qwen4 only grows a KV cache on 10 of its 40 layers, so `q8_0` KV costs about 10.7 GiB instead of 21.5 GiB at FP16; with the ~33 GB weights and a 3 GiB working allowance that lands near 44 GiB, under the node's 56 GB GTT cap. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` pulls the Q8_0 layer-40 MTP sidecar to draft at depth 3. Vision is disabled (`--no-mmproj`) to keep the context budget.
 
 ### OpenCode
 

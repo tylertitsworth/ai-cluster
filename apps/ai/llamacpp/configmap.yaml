@@ -9,7 +9,9 @@ data:
     set -e
     # Qwen4-35B-A3B: 1M native context, hybrid KV (only 10 of 40 layers grow a
     # cache). q8_0 keeps the ~21.5 GiB FP16 KV near ~10.7 GiB under the 56 GB GTT
-    # cap. --ple keeps the 20B n-gram table on disk; MTP drafting is built in.
+    # cap. The 20B PLE n-gram table is lazy-loaded from disk by the default
+    # --lazy-mode auto (needs mmap, so leave load-mode alone), and --spec-type
+    # draft-mtp auto-downloads the separate layer-40 MTP sidecar.
     exec /usr/bin/llama-server \
       -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M \
       --alias Qwen4-35B-A3B \
@@ -18,9 +20,7 @@ data:
       -np 1 \
       -ngl 999 \
       -fa 1 \
-      --no-mmap \
       --fit off \
-      --ple \
       -ctk q8_0 \
       -ctv q8_0 \
       -b 2048 \

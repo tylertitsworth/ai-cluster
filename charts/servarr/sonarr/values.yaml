@@ -29,7 +29,6 @@ app-template:
                   key: clientSecret
             SONARR__AUTH__OIDCUSERIDENTIFIER: titswortht@gmail.com
             SONARR__AUTH__OIDCSCOPES: openid profile email
-            # ingress proxy pod CIDR; needed to trust X-Forwarded-Proto so the OIDC redirect_uri stays https
             SONARR__SERVER__TRUSTEDNETWORKS: "10.42.0.0/16"
 
           probes:

@@ -16,8 +16,8 @@ data:
       -ngl 999 \
       -fa 1 \
       --fit off \
-      -ctk q8_0 \
-      -ctv q8_0 \
+      -ctk q4_0 \
+      -ctv q4_0 \
       -b 2048 \
       -ub 512 \
       --spec-type draft-mtp \

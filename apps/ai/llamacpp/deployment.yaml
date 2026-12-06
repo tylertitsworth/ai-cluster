@@ -49,10 +49,10 @@ spec:
           resources:
             requests:
               amd.com/gpu: 1
-              memory: 56Gi
+              memory: 52Gi
             limits:
               amd.com/gpu: 1
-              memory: 56Gi
+              memory: 52Gi
           securityContext:
             privileged: true
             runAsUser: 0

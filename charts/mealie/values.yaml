@@ -58,9 +58,9 @@ mealie:
     - name: ALLOW_SIGNUP
       value: "false"
     - name: DEFAULT_GROUP
-      value: HOME
+      value: Home
     - name: DEFAULT_HOUSEHOLD
-      value: FAMILY
+      value: Family
     - name: SECURITY_MAX_LOGIN_ATTEMPTS
       value: "5"
     - name: SECURITY_USER_LOCKOUT_TIME

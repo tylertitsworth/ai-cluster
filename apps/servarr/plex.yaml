@@ -56,10 +56,6 @@ spec:
             tailscale.com/expose: "true"
             tailscale.com/hostname: "plex"
 
-        # Common labels (includes Tailscale proxy class for the service)
-        commonLabels:
-          tailscale.com/proxy-class: "pin-npu01"
-
         # Ingress configuration
         ingress:
           enabled: false

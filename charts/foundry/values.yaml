@@ -20,3 +20,28 @@ foundry-vtt:
 # Tailscale Ingress rendered by this chart's templates/ingress.yaml.
 ingress:
   enabled: false
+
+# foundry-sso sidecar (ghcr.io/drakknar/foundry-sso: Authentik SSO join page +
+# Foundry admin-route proxy) and the nginx gate that routes and forward-auths.
+sso:
+  enabled: false
+  image:
+    repository: ghcr.io/drakknar/foundry-sso
+    tag: "13"
+  foundryUrl: http://foundry:80
+  adminUsers: ""
+  userMap: ""
+  gmUsers: ""
+  tableUser: Table
+  data:
+    size: 256Mi
+    storageClass: longhorn
+  gate:
+    image:
+      repository: nginx
+      tag: 1.30-alpine
+    externalHost: foundry.tail79a5c8.ts.net
+    authentikServer: authentik-server.authentik.svc.cluster.local
+    authentikPort: 80
+    authPath: /outpost.goauthentik.io/auth/nginx
+    foundryUpstream: foundry:80

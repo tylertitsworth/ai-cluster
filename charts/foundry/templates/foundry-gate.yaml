@@ -1,0 +1,149 @@
+{{- if .Values.sso.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: foundry-gate-conf
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-gate
+data:
+  foundry.conf.template: |
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        ''      '';
+    }
+
+    server {
+        listen 8080;
+        server_name _;
+
+        proxy_buffers 8 16k;
+        proxy_buffer_size 32k;
+        port_in_redirect off;
+        client_max_body_size 512m;
+
+        location /outpost.goauthentik.io {
+            proxy_pass http://{{ .Values.sso.gate.authentikServer }}:{{ .Values.sso.gate.authentikPort }}/outpost.goauthentik.io;
+            proxy_set_header Host {{ .Values.sso.gate.externalHost | quote }};
+            proxy_set_header X-Forwarded-Host {{ .Values.sso.gate.externalHost | quote }};
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Original-URL https://{{ .Values.sso.gate.externalHost }}$request_uri;
+            add_header Set-Cookie $auth_cookie;
+            auth_request_set $auth_cookie $upstream_http_set_cookie;
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+        }
+
+        location @goauthentik_proxy_signin {
+            internal;
+            add_header Set-Cookie $auth_cookie;
+            return 302 /outpost.goauthentik.io/start?rd=https://{{ .Values.sso.gate.externalHost }}$request_uri;
+        }
+
+        location ~ ^/(auth|setup|create|update|license|quit|join)(/|$|\.) {
+            auth_request {{ .Values.sso.gate.authPath }};
+            error_page 401 = @goauthentik_proxy_signin;
+
+            auth_request_set $auth_cookie $upstream_http_set_cookie;
+            add_header Set-Cookie $auth_cookie;
+
+            auth_request_set $authentik_username $upstream_http_x_authentik_username;
+            auth_request_set $authentik_name $upstream_http_x_authentik_name;
+            proxy_set_header X-authentik-username $authentik_username;
+            proxy_set_header X-authentik-name $authentik_name;
+            proxy_set_header X-Foundry-Sso-Secret "${PROXY_SECRET}";
+
+            proxy_http_version 1.1;
+            proxy_pass http://foundry-sso:8080;
+            proxy_set_header Host $host;
+        }
+
+        location = / {
+            return 302 /join;
+        }
+
+        location / {
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $connection_upgrade;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_pass http://{{ .Values.sso.gate.foundryUpstream }};
+        }
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: foundry-gate
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-gate
+spec:
+  selector:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/component: foundry-gate
+  ports:
+    - name: http
+      port: {{ .Values.ingress.service.port }}
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foundry-gate
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-gate
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/component: foundry-gate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Chart.Name }}
+        app.kubernetes.io/component: foundry-gate
+    spec:
+      containers:
+        - name: nginx
+          image: "{{ .Values.sso.gate.image.repository }}:{{ .Values.sso.gate.image.tag }}"
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PROXY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: foundry-sso-proxy
+                  key: proxySecret
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/templates
+              readOnly: true
+      volumes:
+        - name: conf
+          configMap:
+            name: foundry-gate-conf
+{{- end }}

@@ -20,6 +20,13 @@ app-template:
             # profilarr 2.x CSRF-checks Origin; Tailscale terminates TLS and
             # proxies over http, so it must be told the external https URL.
             ORIGIN: https://profilarr.tail79a5c8.ts.net
+            OIDC_DISCOVERY_URL: https://authentik.tail79a5c8.ts.net/application/o/profilarr/.well-known/openid-configuration
+            OIDC_CLIENT_ID: profilarr
+            OIDC_CLIENT_SECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: profilarr-oidc
+                  key: clientSecret
 
           probes:
             liveness:

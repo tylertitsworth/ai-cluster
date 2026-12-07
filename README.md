@@ -283,7 +283,7 @@ A few smaller things that don't need their own full section:
 
 ### The servarr Stack
 
-The bulk of what actually runs on this cluster day to day is a media-automation stack, commonly known by the loose "servarr" naming convention that describes most of it: [Sonarr](https://sonarr.tv/) and [Radarr](https://radarr.video/) for TV/movie management, [Prowlarr](https://prowlarr.com/) as the shared indexer manager for both, [Bazarr](https://www.bazarr.media/) for subtitles, [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) as a Cloudflare-bypass proxy some indexers need, [qBittorrent](https://www.qbittorrentofficial.com/) behind a VPN sidecar, [Plex](https://www.plex.tv/) as the actual media server, [Tautulli](https://tautulli.com/) for Plex stats, [Overseerr](https://overseerr.dev/) (now running the community "Seerr" fork, `ghcr.io/seerr-team/seerr`) for request management, [Maintainerr](https://github.com/jorenn92/Maintainerr) and [Profilarr](https://github.com/Dictionarry-Hub/profilarr) for library/quality-profile housekeeping, and [Kavita](https://www.kavitareader.com/)/[Bookshelf](https://www.audiobookshelf.org/) for comics/manga and audiobooks. [FileFlows](https://fileflows.com/) handles any transcoding/processing that needs to happen outside the individual apps. Every one of these is its own Helm chart under `charts/servarr/*`, its own `ArgoCD` `Application`, sharing one `servarr` namespace and a `stack: servarr` label.
+The bulk of what actually runs on this cluster day to day is a media-automation stack, commonly known by the loose "servarr" naming convention that describes most of it: [Sonarr](https://sonarr.tv/) and [Radarr](https://radarr.video/) for TV/movie management, [Prowlarr](https://prowlarr.com/) as the shared indexer manager for both, [Bazarr](https://www.bazarr.media/) for subtitles, [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) as a Cloudflare-bypass proxy some indexers need, [qBittorrent](https://www.qbittorrentofficial.com/) behind a VPN sidecar, [Plex](https://www.plex.tv/) as the actual media server, [Tautulli](https://tautulli.com/) for Plex stats, [Overseerr](https://overseerr.dev/) (now running the community "Seerr" fork, `ghcr.io/seerr-team/seerr`) for request management, [Maintainerr](https://github.com/Maintainerr/Maintainerr) and [Profilarr](https://github.com/Dictionarry-Hub/profilarr) for library/quality-profile housekeeping, and [Kavita](https://www.kavitareader.com/)/[Bookshelf](https://www.audiobookshelf.org/) for comics/manga and audiobooks. [FileFlows](https://fileflows.com/) handles any transcoding/processing that needs to happen outside the individual apps. Every one of these is its own Helm chart under `charts/servarr/*`, its own `ArgoCD` `Application`, sharing one `servarr` namespace and a `stack: servarr` label.
 
 It didn't arrive all at once, and not everything I tried stuck. [Kapowarr](https://github.com/Casvt/Kapowarr) and [Kaizoku](https://github.com/oae/kaizoku) (comic and manga tracking, respectively) both went in and came back out again — neither was worth the maintenance for how little I actually used them.
 
@@ -305,7 +305,7 @@ vLLM is retired now: automated sync is disabled on its Argo app and the chart st
 
 ### Halogen
 
-Halogen is the cluster's current LLM inference engine. It replaced the ollama, vLLM, and llama.cpp setups, and the switch came down to performance: I benchmarked the self-hosted server against the llama.cpp daily driver on framework-desktop, and it won on every axis that mattered for agent work. (The results doc was pulled from the benchmark PR before merge, so the numbers live here.)
+Halogen was the cluster's LLM inference engine until Qwen4-35B-A3B landed. It replaced the ollama, vLLM, and llama.cpp setups, and the switch came down to performance: I benchmarked the self-hosted server against the llama.cpp daily driver on framework-desktop, and it won on every axis that mattered for agent work. (The results doc was pulled from the benchmark PR before merge, so the numbers live here.)
 
 | | Drafted decode | Prefill @ 8K | Prefill @ 32K |
 |---|---:|---:|---:|
@@ -320,6 +320,14 @@ Halogen is the cluster's current LLM inference engine. It replaced the ollama, v
 - vision capabilities
 
 The model is Halogen's ht4 checkpoint (`halogen-qwen3.8-27b`, 12.8 GiB). A LoRA adapter is loaded on top of the base model and it costs about 2.5% of throughput but makes the output more concise, which is worth it since qwen3.8-27b likes to yap.
+
+Halogen is parked now: its Deployment is scaled to zero so the single GPU can serve Qwen4 through llama.cpp.
+
+### llama.cpp / Qwen4
+
+Qwen4-35B-A3B is served by the `llama-cpp` Application (`apps/ai/llama-cpp.yaml`, manifests in `apps/ai/llamacpp/`) on `framework-desktop`, replacing Halogen on the one GPU. `llama-server` downloads `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start and serves the OpenAI-compatible API on `ollama:11434` (Tailscale host `ollama`).
+
+The 1M-token window is native. Qwen4 only grows a KV cache on 10 of its 40 layers, so the full context fits in the node's shared GPU memory with `q4_0` KV, and the Deployment reserves 52Gi so the scheduler leaves room for kubelet and other pods. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` pulls the Q8_0 layer-40 MTP sidecar to draft at depth 3. Vision is enabled: the 0.57 GiB Q8_0 mmproj auto-downloads and offloads to the GPU, with `--image-max-tokens 4096` (the model maximum) instead of the default 2116 cap.
 
 ### OpenCode
 

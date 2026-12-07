@@ -19,6 +19,7 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
+            BAZARR__AUTH__METHOD: External
 
           probes:
             liveness:
@@ -57,7 +58,7 @@ app-template:
 
   ingress:
     main:
-      enabled: true
+      enabled: false
       className: tailscale
       hosts:
         - host: bazarr

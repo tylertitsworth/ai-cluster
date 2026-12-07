@@ -19,6 +19,17 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
+            RADARR__AUTH__METHOD: Oidc
+            RADARR__AUTH__OIDCAUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/radarr/
+            RADARR__AUTH__OIDCCLIENTID: NSm6AA3PK7iE9bz3pfH4txsDKUDx0yc7nKtdL2ZH
+            RADARR__AUTH__OIDCCLIENTSECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: radarr-oidc
+                  key: clientSecret
+            RADARR__AUTH__OIDCUSERIDENTIFIER: titswortht@gmail.com
+            RADARR__AUTH__OIDCSCOPES: openid profile email
+            RADARR__SERVER__TRUSTEDNETWORKS: "10.42.0.0/16"
 
           probes:
             liveness:

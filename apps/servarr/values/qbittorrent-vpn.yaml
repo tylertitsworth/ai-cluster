@@ -19,6 +19,20 @@ controllers:
                 - framework-13-laptop
 
     initContainers:
+      qbt-auth-patch:
+        image:
+          repository: busybox
+          tag: "1.36"
+          pullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            f=/config/qBittorrent/qBittorrent.conf
+            [ -f "$f" ] || exit 0
+            if ! grep -q '^WebUI\\AuthSubnetWhitelistEnabled=' "$f"; then
+              awk '/^\[Preferences\]$/ && !d { print; print "WebUI\\AuthSubnetWhitelistEnabled=true"; print "WebUI\\AuthSubnetWhitelist=10.42.0.0/16"; print "WebUI\\HostHeaderValidation=false"; d=1; next } { print }' "$f" > /tmp/qbt.conf && cat /tmp/qbt.conf > "$f"
+            fi
       # Gluetun as a native sidecar (Kubernetes 1.28+)
       # Starts before main containers and keeps running alongside them
       gluetun:
@@ -154,7 +168,7 @@ service:
 
 ingress:
   main:
-    enabled: true
+    enabled: false
     className: tailscale
     hosts:
       - host: qbittorrent

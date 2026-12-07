@@ -19,6 +19,17 @@ app-template:
             TZ: America/Los_Angeles
             PUID: "1000"
             PGID: "1000"
+            SONARR__AUTH__METHOD: Oidc
+            SONARR__AUTH__OIDCAUTHORITY: https://authentik.tail79a5c8.ts.net/application/o/sonarr/
+            SONARR__AUTH__OIDCCLIENTID: A4jTZxR8QaqEBcZ379eaNzF42KXMbjGrWiDs3nV3
+            SONARR__AUTH__OIDCCLIENTSECRET:
+              valueFrom:
+                secretKeyRef:
+                  name: sonarr-oidc
+                  key: clientSecret
+            SONARR__AUTH__OIDCUSERIDENTIFIER: titswortht@gmail.com
+            SONARR__AUTH__OIDCSCOPES: openid profile email
+            SONARR__SERVER__TRUSTEDNETWORKS: "10.42.0.0/16"
 
           probes:
             liveness:

@@ -60,26 +60,25 @@ This repository is the GitOps source of truth for a home k3s cluster (Turing Pi 
 - Longhorn is the default StorageClass (`defaultDataPath: /storage`, `-b 4096` mkfs, network policies disabled). Synology CSI classes are `synology-csi-nfs-retain/-delete` and `iscsi-retain`; SMB and `iscsi-delete` are disabled. Jetson Longhorn PVCs need the rebuilt `iscsi_tcp.ko` described in `JETSON.md`.
 - etcd backups run as per-node CronJobs in `manifests/etcd-snapshot-backup.yaml` with seven-day retention. The restore procedure (k3s cluster reset) has never been rehearsed; treat it as human-only.
 
-## LLM inference: Halogen
+## LLM inference: llama.cpp (Qwen4)
 
-- Halogen is the inference engine. Chart `charts/halogen`, Application `apps/ai/halogen.yaml`, namespace `ollama`; image `ghcr.io/peonist-ai/halogen-flash-server:0.21.0`, model `halogen-qwen3.8-27b` (ht4 checkpoint), 262144-token context.
-- OpenAI-compatible API at `http://halogen.ollama.svc.cluster.local:8731/v1` (Tailscale host `halogen`). The kagent provider points at it. Ingress is a ClusterIP service on port 8731 pinned to `pin-framework-desktop`.
-- Model artifacts live on the 150 GiB `ollama-data` PVC at `/root/.ollama`; the checkpoint, tokenizer and vision tower paths are pinned by `HALOGEN_*` values. Do not infer concurrency from commit titles — tracked `HALOGEN_KV_SLOTS` is 4.
-- One replica on `framework-desktop` with one AMD GPU and 56Gi requests and limits (Guaranteed QoS). Four KV slots, prompt cache 2, and a 64 GiB disk cache on the `ollama-data` PVC; weights stay locked. Liveness `failureThreshold: 40` because HTTP probes cannot see D-state stalls.
-- Configuration is `HALOGEN_*` environment variables in `charts/halogen/values.yaml`, rendered into the `halogen-config` ConfigMap. A ServiceMonitor scrapes `/metrics` every 5s; benchmark numbers for the switch are in the Halogen section of README.
-- Parked for rollback, not active: `apps/ai/ollama.yaml` (replicaCount 0), llama.cpp (replicas 0), and vLLM (automated sync disabled). `manifests/cleaners.yaml` prunes zero-replica Deployments nightly; tracked ones come back via Argo CD.
+- `llama-cpp` is the inference engine. Application `apps/ai/llama-cpp.yaml` with raw manifests in `apps/ai/llamacpp/`, namespace `ollama`; one replica on `framework-desktop` using the Strix Halo Vulkan image `kyuz0/amd-strix-halo-toolboxes:vulkan-radv` (mutable tag rebuilt from llama.cpp master; Qwen4 needs b12969+).
+- It downloads `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start (`LLAMA_CACHE=/root/.ollama/llamacpp`) and serves the OpenAI-compatible API at `http://ollama.ollama.svc.cluster.local:11434/v1` (Tailscale host `ollama`). The kagent provider points at it.
+- Runs the full native 1,048,576-token context with one slot, `q4_0` KV (about 5.6 GiB at 1M), the 20B PLE n-gram table lazy-loaded from disk (default `--lazy-mode auto`), and MTP drafting at depth 3 from the explicitly selected Q8_0 layer-40 sidecar. Memory requests/limits are 52Gi. GTT is not charged to the pod cgroup, so that limit does not bound it: the real host cost is ~39 GiB GTT plus ~12 GiB RSS, leaving roughly 10 GiB of the node's 61 GiB for kubelet and burstable pods. Vision is on; the 0.57 GiB Q8_0 mmproj auto-downloads and offloads to the GPU, and images may use up to 4096 tokens (`--image-max-tokens 4096`, the model maximum).
+- Model artifacts live on the `ollama-data` PVC at `/root/.ollama`. Do not resize the PVC or raise memory without checking the 56 GB GTT cap, and remember that GTT bypasses cgroup accounting so a pod memory limit alone will not stop a host OOM.
+- Parked for rollback, not active: Halogen (replicas 0), `apps/ai/ollama.yaml` (replicaCount 0), and vLLM (automated sync disabled). Halogen's chart and `HALOGEN_*` config remain in `charts/halogen` as the previous 27B ht4 engine. `manifests/cleaners.yaml` prunes zero-replica Deployments nightly, so Halogen's Deployment is deleted until a human syncs its Application.
 
 ## In-cluster agents: kagent
 
 - Deployed from `apps/platform/values/kagent.yaml` through the local `charts/kagent-stack` wrapper (kagent 1.0.1 from OCI), namespace `kagent`; UI exposed as `kagent-ui` over Tailscale.
-- Default provider is OpenAI-compatible pointing at Halogen `/v1`, key from `ollama-dummy-key`, model `halogen-qwen3.8-27b`. A gVisor worker pool `kagent-default` runs harnesses for kagent, Codex, and Claude; the database is CNPG with `kagent-postgres-*` Secrets and snapshots go to S3.
-- `charts/kagent-stack/templates/agents.yaml` defines two agents: `local-halogen` (GitHub MCP only) and `local-halogen-admin` (Context7, GitHub, Kubernetes read-only, and Argo CD MCPs). Both use the `halogen-qwen3.8-27b-terse` ModelConfig and literally hardcoded namespace `kagent`.
-- Tooling is coupled: adding an MCP tool means updating the RemoteMCPServer, the AgentTemplate tool list, and the matching EgressPolicy together. Policies cover Halogen, `mcp.context7.com`, `api.githubcopilot.com`, `github.com`, the Kubernetes MCP and Argo CD MCP origins; missing egress is the usual reason a tool fails.
-- ModelConfigs are the base chatCompletions definition (7200s timeout, streaming), a responses-API variant, and the `:terse` alias. The provider default still uses the non-terse model name.
+- Default provider is OpenAI-compatible pointing at llama.cpp `/v1`, key from `ollama-dummy-key`, model `Qwen4-35B-A3B`. A gVisor worker pool `kagent-default` runs harnesses for kagent, Codex, and Claude; the database is CNPG with `kagent-postgres-*` Secrets and snapshots go to S3.
+- `charts/kagent-stack/templates/agents.yaml` defines two agents: `local-halogen` (GitHub MCP only) and `local-halogen-admin` (Context7, GitHub, Kubernetes read-only, and Argo CD MCPs). Both use the `qwen4-35b-a3b` ModelConfig and literally hardcoded namespace `kagent`.
+- Tooling is coupled: adding an MCP tool means updating the RemoteMCPServer, the AgentTemplate tool list, and the matching EgressPolicy together. Policies cover llama.cpp (`ollama.ollama.svc:11434`), `mcp.context7.com`, `api.githubcopilot.com`, `github.com`, the Kubernetes MCP and Argo CD MCP origins; missing egress is the usual reason a tool fails.
+- ModelConfigs are the base chatCompletions definition (7200s timeout, streaming) and a responses-API variant. The `:terse` LoRA alias was dropped; there is no Qwen4 adapter.
 - Remote MCP servers use `STREAMABLE_HTTP` with a 30s timeout and `terminateOnClose`; GitHub auth comes from the `github-mcp-pat` Secret.
 - Separate Applications provide Kubernetes MCP read-only and read-write access in namespace `kubernetes-mcp`; the read-write one has no ingress. Do not grant it to an agent without a human decision.
 - CRD Applications (`kagent-crds`, `substrate-crds`, `substrate-atelet`, `substrate`) must sync before workloads; several use `ServerSideApply`.
-- Live-only state, not in git: the `:terse` LoRA adapter installed on the `ollama-data` PVC, the `argocd-mcp-server` Service, and the `github-mcp-pat` Secret. A fresh cluster will not have them automatically.
+- Live-only state, not in git: the (now unused) `:terse` LoRA adapter installed on the `ollama-data` PVC, the `argocd-mcp-server` Service, and the `github-mcp-pat` Secret. A fresh cluster will not have them automatically.
 
 ## Stale docs and traps
 

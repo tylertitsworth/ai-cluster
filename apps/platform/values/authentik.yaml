@@ -9,6 +9,10 @@
 
 authentik:
   secret_key: file:///authentik-secret/secret_key
+  storage:
+    media:
+      file:
+        path: /media
   error_reporting:
     enabled: false
   postgresql:
@@ -17,6 +21,197 @@ authentik:
     user: authentik
     password: file:///authentik-postgres-app/password
     port: 5432
+
+# Application icons and other uploads are only enabled when the media dir is a
+# real mount; on the server only, because the worker runs on another node.
+additionalObjects:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      name: authentik-media
+      namespace: authentik
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      storageClassName: longhorn
+      resources:
+        requests:
+          storage: 1Gi
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: prowlarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-orinnx01"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: prowlarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - prowlarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: bazarr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: bazarr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - bazarr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: bookshelf-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-orinnx01"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: bookshelf
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - bookshelf
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: maintainerr-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: maintainerr
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - maintainerr
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: tautulli-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: tautulli
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - tautulli
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: fileflows-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-desktop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: fileflows
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - fileflows
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: qbittorrent-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: qbittorrent
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - qbittorrent
 
 # Mount the pre-created Secrets into both the server and worker pods.
 global:
@@ -38,6 +233,17 @@ global:
       readOnly: true
 
 server:
+  # fsGroup makes kubelet chown the Longhorn volume to the image's gid; without
+  # it uid 1000 cannot create /media/media on a root-owned volume root.
+  securityContext:
+    fsGroup: 1000
+  volumes:
+    - name: authentik-media
+      persistentVolumeClaim:
+        claimName: authentik-media
+  volumeMounts:
+    - name: authentik-media
+      mountPath: /media
   resources:
     requests:
       memory: 512Mi
@@ -49,6 +255,7 @@ server:
     ingressClassName: tailscale
     annotations:
       tailscale.com/proxy-class: "pin-orinnx01"
+      tailscale.com/funnel: "true"
     hosts:
       - authentik
     paths:

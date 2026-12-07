@@ -11,10 +11,32 @@ grafana:
   image:
     tag: "11.6.16"
   assertNoLeakedSecrets: false
+  envFromSecret: grafana-oidc
   grafana.ini:
     auth.anonymous:
       enabled: true
       org_role: Viewer
+    auth.generic_oauth:
+      enabled: true
+      name: Authentik
+      allow_sign_up: true
+      auto_login: false
+      scopes: openid profile email entitlements
+      auth_url: https://authentik.tail79a5c8.ts.net/application/o/authorize/
+      token_url: http://authentik-server.authentik.svc.cluster.local/application/o/token/
+      api_url: http://authentik-server.authentik.svc.cluster.local/application/o/userinfo/
+      signout_redirect_url: https://authentik.tail79a5c8.ts.net/application/o/grafana/end-session/
+      login_attribute_path: preferred_username
+      name_attribute_path: name
+      role_attribute_path: >-
+        contains(entitlements[*], 'Grafana Admin') && 'Admin'
+        || contains(entitlements[*], 'Grafana Editor') && 'Editor'
+        || 'Viewer'
+      role_attribute_strict: false
+      allow_assign_grafana_admin: false
+      skip_org_role_sync: false
+    auth:
+      oauth_allow_insecure_email_lookup: true
     security:
       allow_embedding: true
     server:

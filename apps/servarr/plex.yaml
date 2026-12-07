@@ -24,10 +24,6 @@ spec:
           tag: latest
           pullPolicy: Always
 
-        # Network configuration
-        hostNetwork: false
-        dnsPolicy: ClusterFirst
-
         # PMS (Plex Media Server) specific settings
         pms:
           # Use existing PVC for config storage

@@ -23,11 +23,10 @@ spec:
         image:
           tag: latest
           pullPolicy: Always
-          imagePullPolicy: Always
 
         # Network configuration
-        hostNetwork: true
-        dnsPolicy: ClusterFirstWithHostNet
+        hostNetwork: false
+        dnsPolicy: ClusterFirst
 
         # PMS (Plex Media Server) specific settings
         pms:
@@ -48,28 +47,29 @@ spec:
 
         # Environment variables
         extraEnv:
+          ADVERTISE_IP: "https://plex.tail79a5c8.ts.net:32400"
           PLEX_CLAIM: ""  # Get from https://www.plex.tv/claim/ - format: claim-XXXXXXXXXXXXXXXXXXXX
           TZ: "America/Los_Angeles"
-          ALLOWED_NETWORKS: "192.168.0.0/24,192.168.1.0/24,10.0.0.0/8"
+          ALLOWED_NETWORKS: "192.168.0.0/24,192.168.1.0/24,10.0.0.0/8,100.0.0.0/8"
 
         # Service configuration
         service:
           type: ClusterIP
           port: 32400
+          annotations:
+            tailscale.com/expose: "true"
+            tailscale.com/hostname: "plex"
+
+        # Common labels (includes Tailscale proxy class for the service)
+        commonLabels:
+          tailscale.com/proxy-class: "pin-npu01"
 
         # Ingress configuration
         ingress:
-          enabled: true
-          ingressClassName: tailscale
-          url: plex
-          annotations:
-            tailscale.com/proxy-class: "pin-framework-13-laptop"
-          tls:
-            - hosts:
-                - plex
+          enabled: false
 
         nodeSelector:
-          kubernetes.io/hostname: framework-13-laptop
+          kubernetes.io/hostname: npu01.local
 
         # Extra volumes for media storage
         extraVolumes:
@@ -91,10 +91,6 @@ spec:
     namespace: servarr
   syncPolicy:
     # Disabled auto-sync to allow manual claim token configuration
-    automated:
-      enabled: false
-      prune: true
-      selfHeal: true
     syncOptions:
       - CreateNamespace=true
   ignoreDifferences:

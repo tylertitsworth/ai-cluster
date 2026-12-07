@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: lscr.io/linuxserver/sonarr
-            tag: latest
+            tag: 5.0.0-develop
             pullPolicy: Always
 
           env:

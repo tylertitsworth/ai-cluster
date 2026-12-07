@@ -45,7 +45,7 @@ additionalObjects:
       labels:
         stack: servarr
       annotations:
-        tailscale.com/proxy-class: "pin-orinnx01"
+        tailscale.com/proxy-class: "pin-npu01"
     spec:
       ingressClassName: tailscale
       rules:

@@ -11,7 +11,7 @@ data:
       -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M \
       --alias Qwen4-35B-A3B \
       --image-max-tokens 4096 \
-      -c 1048576 \
+      -c 524288 \
       -np 1 \
       -ngl 999 \
       -fa 1 \

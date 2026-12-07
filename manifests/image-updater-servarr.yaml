@@ -12,7 +12,7 @@ spec:
     - namePattern: arr-media-guard
       images:
         - alias: arr-media-guard
-          imageName: ghcr.io/samwiseg0/arr-media-guard:latest
+          imageName: ghcr.io/tylertitsworth/arr-media-guard-patch:latest
           commonUpdateSettings: {updateStrategy: digest, forceUpdate: false}
           manifestTargets:
             helm:

@@ -23,6 +23,7 @@ spec:
         image:
           tag: latest
           pullPolicy: Always
+          imagePullPolicy: Always
 
         # Network configuration
         hostNetwork: true
@@ -90,6 +91,10 @@ spec:
     namespace: servarr
   syncPolicy:
     # Disabled auto-sync to allow manual claim token configuration
+    automated:
+      enabled: false
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true
   ignoreDifferences:

@@ -14,9 +14,21 @@ spec:
     repoURL: https://github.com/tylertitsworth/ai-cluster.git
     targetRevision: main
     path: charts/servarr/arr-media-guard
+    helm:
+      parameters:
+        - forceString: true
+          name: app-template.controllers.arr-media-guard.containers.main.image.repository
+          value: ghcr.io/samwiseg0/arr-media-guard
+        - forceString: true
+          name: app-template.controllers.arr-media-guard.containers.main.image.tag
+          value: latest@sha256:af655e1621ac58d45edac66bf495a30a33fbacb135f5d10e0aee2c134528af24
   destination:
     server: https://kubernetes.default.svc
     namespace: servarr
   syncPolicy:
+    automated:
+      enabled: false
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true

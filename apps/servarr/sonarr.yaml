@@ -14,9 +14,21 @@ spec:
     repoURL: https://github.com/tylertitsworth/ai-cluster.git
     targetRevision: main
     path: charts/servarr/sonarr
+    helm:
+      parameters:
+        - forceString: true
+          name: app-template.controllers.sonarr.containers.main.image.repository
+          value: lscr.io/linuxserver/sonarr
+        - forceString: true
+          name: app-template.controllers.sonarr.containers.main.image.tag
+          value: latest@sha256:8f4571cb63ab8f187723a0aa23c9346f5d12b85352e864267e1885ccbafca535
   destination:
     server: https://kubernetes.default.svc
     namespace: servarr
   syncPolicy:
+    automated:
+      enabled: false
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true

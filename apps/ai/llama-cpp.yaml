@@ -17,10 +17,15 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: ollama
+  ignoreDifferences:
+    - kind: PersistentVolumeClaim
+      name: ollama-data
+      jsonPointers:
+        - /spec/resources/requests/storage
   syncPolicy:
     automated:
-      enabled: true
+      enabled: false
       prune: true
-      selfHeal: false
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true

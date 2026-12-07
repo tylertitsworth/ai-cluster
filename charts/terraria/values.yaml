@@ -5,6 +5,8 @@ app-template:
       strategy: Recreate
 
       pod:
+        nodeSelector:
+          kubernetes.io/hostname: framework-desktop
         securityContext:
           runAsUser: 1000
           runAsGroup: 1000

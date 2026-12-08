@@ -28,7 +28,7 @@ sso:
   image:
     repository: ghcr.io/drakknar/foundry-sso
     tag: "13"
-  foundryUrl: http://foundry:80
+  foundryUrl: http://localhost:8090
   adminUsers: ""
   userMap: ""
   gmUsers: ""

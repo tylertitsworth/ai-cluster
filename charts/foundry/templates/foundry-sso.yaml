@@ -61,6 +61,8 @@ spec:
       labels:
         app.kubernetes.io/name: {{ .Chart.Name }}
         app.kubernetes.io/component: foundry-sso
+      annotations:
+        checksum/foundry-sso-v13: {{ .Files.Get "files/foundry-sso-v13.mjs" | sha256sum }}
     spec:
       containers:
         - name: foundry-sso

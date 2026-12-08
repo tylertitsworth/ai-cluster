@@ -56,6 +56,7 @@ data:
             proxy_http_version 1.1;
             proxy_pass http://foundry-sso:8080;
             proxy_set_header Host $host;
+            proxy_cookie_flags session nohttponly;
         }
 
         location = / {

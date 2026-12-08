@@ -30,6 +30,33 @@ spec:
       port: 8080
       targetPort: http
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: foundry-sso-shim
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-sso
+data:
+  default.conf: |
+    map $arg_session $shim_session {
+        ""      "&session=$cookie_session";
+        default "";
+    }
+
+    upstream foundry_shim {
+        server {{ .Values.sso.gate.foundryUpstream }};
+    }
+
+    server {
+        listen 8090;
+        location / {
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_pass http://foundry_shim$uri?$args$shim_session;
+        }
+    }
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -109,8 +136,25 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+        - name: session-shim
+          image: "{{ .Values.sso.gate.image.repository }}:{{ .Values.sso.gate.image.tag }}"
+          ports:
+            - name: shim
+              containerPort: 8090
+          volumeMounts:
+            - name: shim
+              mountPath: /etc/nginx/conf.d
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: foundry-sso-data
+        - name: shim
+          configMap:
+            name: foundry-sso-shim
 {{- end }}

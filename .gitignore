@@ -13,6 +13,7 @@ npu-device-plugin/pkg/
 .cursor/
 files/
 !charts/halogen/files/
+!charts/foundry/files/
 CLAUDE.md
 *.tgz
 .worktrees/

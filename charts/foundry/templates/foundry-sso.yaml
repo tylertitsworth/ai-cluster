@@ -33,29 +33,13 @@ spec:
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: foundry-sso-shim
+  name: foundry-sso-v13
   labels:
     {{- include "foundry.labels" . | nindent 4 }}
     app.kubernetes.io/component: foundry-sso
 data:
-  default.conf: |
-    map $arg_session $shim_session {
-        ""      "&session=$cookie_session";
-        default "";
-    }
-
-    upstream foundry_shim {
-        server {{ .Values.sso.gate.foundryUpstream }};
-    }
-
-    server {
-        listen 8090;
-        location / {
-            proxy_http_version 1.1;
-            proxy_set_header Host $host;
-            proxy_pass http://foundry_shim$uri?$args$shim_session;
-        }
-    }
+  v13.mjs: |
+    {{- .Files.Get "files/foundry-sso-v13.mjs" | nindent 4 }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -81,6 +65,7 @@ spec:
       containers:
         - name: foundry-sso
           image: "{{ .Values.sso.image.repository }}:{{ .Values.sso.image.tag }}"
+          command: ["node", "--import", "/shim/v13.mjs", "/app/server.js"]
           ports:
             - name: http
               containerPort: 8080
@@ -91,7 +76,8 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: foundry
-                  key: password
+                  key: playerPassword
+                  optional: true
             - name: FOUNDRY_ADMIN_USERNAME
               valueFrom:
                 secretKeyRef:
@@ -136,25 +122,13 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
-        - name: session-shim
-          image: "{{ .Values.sso.gate.image.repository }}:{{ .Values.sso.gate.image.tag }}"
-          ports:
             - name: shim
-              containerPort: 8090
-          volumeMounts:
-            - name: shim
-              mountPath: /etc/nginx/conf.d
-          resources:
-            requests:
-              cpu: 5m
-              memory: 16Mi
-            limits:
-              memory: 64Mi
+              mountPath: /shim
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: foundry-sso-data
         - name: shim
           configMap:
-            name: foundry-sso-shim
+            name: foundry-sso-v13
 {{- end }}

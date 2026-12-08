@@ -76,7 +76,8 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: foundry
-                  key: password
+                  key: playerPassword
+                  optional: true
             - name: FOUNDRY_ADMIN_USERNAME
               valueFrom:
                 secretKeyRef:

@@ -38,4 +38,4 @@ ingress:
 
 sso:
   enabled: true
-  adminUsers: totalsundae
+  adminUsers: "totalsundae,eleventhour58@gmail.com"

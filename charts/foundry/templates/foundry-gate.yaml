@@ -19,7 +19,7 @@ data:
 
         proxy_buffers 8 16k;
         proxy_buffer_size 32k;
-        port_in_redirect off;
+        absolute_redirect off;
         client_max_body_size 512m;
 
         location /outpost.goauthentik.io {
@@ -121,14 +121,12 @@ spec:
                   name: foundry-sso-proxy
                   key: proxySecret
           readinessProbe:
-            httpGet:
-              path: /
+            tcpSocket:
               port: http
-            initialDelaySeconds: 5
+            initialDelaySeconds: 2
             periodSeconds: 10
           livenessProbe:
-            httpGet:
-              path: /
+            tcpSocket:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 30

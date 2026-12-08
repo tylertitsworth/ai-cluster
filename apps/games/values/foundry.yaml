@@ -10,6 +10,16 @@ foundry-vtt:
   foundryvtt:
     # Existing Secret with adminPassword/username/password/licenseKey/releaseUrl.
     configSecretName: foundry
+    # Without this a pod restart leaves Foundry in setup with no world, which
+    # also makes the SSO join page fail (Foundry does not answer getJoinData
+    # while no world runs).
+    world: operation-winter-scar
+  # The vendored chart defaults to 1024m/1024Mi; the world (Lancer, many assets)
+  # needs more headroom at load time.
+  resources:
+    limits:
+      cpu: 2048m
+      memory: 2048Mi
   # Longhorn-backed persistent volume for /data (worlds, modules, assets).
   persistence:
     storageClass: longhorn
@@ -31,7 +41,7 @@ ingress:
   name: foundry
   className: tailscale
   host: foundry
-  proxyClass: pin-framework-desktop
+  proxyClass: pin-framework-13-laptop
   service:
     name: foundry-gate
     port: 80

@@ -36,6 +36,11 @@ sso:
   data:
     size: 256Mi
     storageClass: longhorn
+  # Operator-created Secret holding one JSON file, playerPasswords.json, that
+  # maps each Foundry user to their own game password. Optional: without it
+  # foundry-sso falls back to the shared FOUNDRY_PASSWORD.
+  players:
+    secretName: foundry-players
   gate:
     image:
       repository: nginx

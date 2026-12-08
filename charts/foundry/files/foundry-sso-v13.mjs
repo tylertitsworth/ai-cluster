@@ -1,7 +1,30 @@
+import { readFileSync } from "node:fs";
+
 const native = globalThis.fetch;
 const foundry = () => process.env.FOUNDRY_URL || "";
 
 if ( !process.env.FOUNDRY_PASSWORD ) console.warn("FOUNDRY_PASSWORD is empty: every join will fail. Set the foundry Secret's playerPassword key.");
+
+const playerPasswords = () => {
+  try {
+    return JSON.parse(readFileSync(process.env.PLAYER_PASSWORDS_FILE || "/players/playerPasswords.json", "utf8")) || {};
+  } catch {
+    return {};
+  }
+};
+
+const names = new Map();
+
+const cacheNames = text => {
+  for ( const frame of text.split("\x1e") ) {
+    if ( !/^43/.test(frame) ) continue;
+    try {
+      const ack = JSON.parse(frame.slice(3));
+      const data = Array.isArray(ack) ? ack[0] : ack;
+      for ( const u of data?.users || [] ) names.set(u._id, u.name);
+    } catch {}
+  }
+};
 
 const cookieOf = headers => {
   if ( !headers ) return "";
@@ -38,8 +61,11 @@ const translate = async (input, init) => {
     if ( body.userId && !body.userid ) {
       body.userid = body.userId;
       delete body.userId;
-      init = { ...init, body: JSON.stringify(body) };
     }
+    const passwords = playerPasswords();
+    const password = passwords[names.get(body.userid)] ?? passwords[body.userid];
+    if ( password ) body.password = password;
+    init = { ...init, body: JSON.stringify(body) };
   }
 
   if ( init.method === "POST" && url.endsWith("/auth") ) {
@@ -57,7 +83,9 @@ const translate = async (input, init) => {
     return data?.status === "success" ? redirect(`${new URL(url).origin}/setup`) : res;
   }
 
-  return native(input, init);
+  const res = await native(input, init);
+  if ( url.includes("/socket.io/") ) cacheNames(await res.clone().text());
+  return res;
 };
 
 globalThis.fetch = (input, init = {}) => translate(input, init);

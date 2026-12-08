@@ -1,6 +1,8 @@
 const native = globalThis.fetch;
 const foundry = () => process.env.FOUNDRY_URL || "";
 
+if ( !process.env.FOUNDRY_PASSWORD ) console.warn("FOUNDRY_PASSWORD is empty: every join will fail. Set the foundry Secret's playerPassword key.");
+
 const cookieOf = headers => {
   if ( !headers ) return "";
   if ( typeof headers.get === "function" ) return headers.get("cookie") || "";

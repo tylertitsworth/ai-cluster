@@ -1,0 +1,116 @@
+{{- if .Values.sso.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: foundry-sso-data
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-sso
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: {{ .Values.sso.data.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.sso.data.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: foundry-sso
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-sso
+spec:
+  selector:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/component: foundry-sso
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: foundry-sso
+  labels:
+    {{- include "foundry.labels" . | nindent 4 }}
+    app.kubernetes.io/component: foundry-sso
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/component: foundry-sso
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Chart.Name }}
+        app.kubernetes.io/component: foundry-sso
+    spec:
+      containers:
+        - name: foundry-sso
+          image: "{{ .Values.sso.image.repository }}:{{ .Values.sso.image.tag }}"
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: FOUNDRY_URL
+              value: {{ .Values.sso.foundryUrl | quote }}
+            - name: FOUNDRY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: foundry
+                  key: password
+            - name: FOUNDRY_ADMIN_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: foundry
+                  key: username
+            - name: FOUNDRY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: foundry
+                  key: adminPassword
+            - name: PROXY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: foundry-sso-proxy
+                  key: proxySecret
+            - name: ADMIN_USERS
+              value: {{ .Values.sso.adminUsers | quote }}
+            - name: USER_MAP
+              value: {{ .Values.sso.userMap | quote }}
+            - name: GM_USERS
+              value: {{ .Values.sso.gmUsers | quote }}
+            - name: TABLE_USER
+              value: {{ .Values.sso.tableUser | quote }}
+          readinessProbe:
+            httpGet:
+              path: /join/healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /join/healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: foundry-sso-data
+{{- end }}

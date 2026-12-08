@@ -28,9 +28,15 @@ foundry-vtt:
 # Tailscale Ingress rendered by charts/foundry/templates/ingress.yaml.
 ingress:
   enabled: true
+  name: foundry
   className: tailscale
   host: foundry
   proxyClass: pin-framework-desktop
   service:
-    name: foundry
+    name: foundry-gate
     port: 80
+
+sso:
+  enabled: true
+  adminUsers: "titswortht@gmail.com,eleventhour58@gmail.com"
+  userMap: "titswortht@gmail.com=Grandpa;eleventhour58@gmail.com=Gamemaster Doug"

@@ -49,11 +49,6 @@ app-template:
   service:
     main:
       controller: pihole
-      annotations:
-        tailscale.com/expose: "true"
-        tailscale.com/hostname: "pihole"
-      labels:
-        tailscale.com/proxy-class: "pin-framework-desktop"
       ports:
         dns-tcp:
           port: 53

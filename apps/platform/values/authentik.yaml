@@ -212,6 +212,31 @@ additionalObjects:
       tls:
         - hosts:
             - qbittorrent
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: pihole-authentik
+      namespace: authentik
+      labels:
+        stack: platform
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-desktop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: pihole
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - pihole
 
 # Mount the pre-created Secrets into both the server and worker pods.
 global:

@@ -67,6 +67,7 @@ spec:
       containers:
         - name: foundry-sso
           image: "{{ .Values.sso.image.repository }}:{{ .Values.sso.image.tag }}"
+          imagePullPolicy: {{ .Values.sso.image.pullPolicy }}
           command: ["node", "--import", "/shim/v13.mjs", "/app/server.js"]
           ports:
             - name: http

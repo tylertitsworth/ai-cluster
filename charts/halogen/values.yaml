@@ -202,8 +202,6 @@ config:
     value: peonist-ai/halogen-qwen4-35b-a3b-ht4
   - key: HALOGEN_API_PORT
     value: "8731"
-  - key: HALOGEN_MAX_TOKENS_DEFAULT
-    value: "16384"
   - key: HALOGEN_QUEUE_TIMEOUT
     value: "7200"
   - key: HALOGEN_MODEL_ID

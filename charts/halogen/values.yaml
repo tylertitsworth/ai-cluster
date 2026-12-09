@@ -213,9 +213,11 @@ config:
   # Watches each agent tool result on the NPU; preview, not a security boundary.
   - key: HALOGEN_AGENT_GUARD
     value: watch
-  # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
+  # HALOGEN_DOWNLOAD writes tokenizer/ beside the checkpoint; the old
+  # models/blobs/tokenizer still holds the Qwen3.x tokenizer and 0.22.4
+  # refuses to start against it.
   - key: HALOGEN_TOKENIZER
-    value: /root/.ollama/models/blobs/tokenizer
+    value: /root/.ollama/tokenizer
   # Vision tower file sits beside the checkpoint; the flag enables images.
   - key: HALOGEN_VISION_TOWER
     value: "1"

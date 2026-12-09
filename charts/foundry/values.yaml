@@ -30,6 +30,7 @@ sso:
     # mapped to. Revert to ghcr.io/drakknar/foundry-sso once upstream offers it.
     repository: ghcr.io/tylertitsworth/foundry-sso-patch
     tag: latest
+    pullPolicy: Always
   foundryUrl: http://foundry:80
   gmUsers: ""
   tableUser: Table

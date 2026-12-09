@@ -96,9 +96,15 @@ spec:
                   name: foundry-sso-proxy
                   key: proxySecret
             - name: ADMIN_USERS
-              value: {{ .Values.sso.adminUsers | quote }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.sso.players.secretName }}
+                  key: adminUsers
             - name: USER_MAP
-              value: {{ .Values.sso.userMap | quote }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.sso.players.secretName }}
+                  key: userMap
             - name: GM_USERS
               value: {{ .Values.sso.gmUsers | quote }}
             - name: TABLE_USER

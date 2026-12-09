@@ -48,5 +48,3 @@ ingress:
 
 sso:
   enabled: true
-  adminUsers: "titswortht@gmail.com,eleventhour58@gmail.com"
-  userMap: "titswortht@gmail.com=Grandpa;eleventhour58@gmail.com=Gamemaster Doug"

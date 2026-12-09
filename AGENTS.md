@@ -12,6 +12,7 @@ This repository is the GitOps source of truth for a home k3s cluster (Turing Pi 
 - `manifests/` holds bootstrap and ops resources applied directly with `kubectl`, not managed by Argo CD: Tailscale CRs, kube-vip, etcd backups, image updaters, CoreDNS config, cleaners.
 - `grafana/` holds importable dashboard JSON; `jetson-exporter/` and `npu-device-plugin/` are standalone Python and Go projects with their own build workflows.
 - Some state exists only in the live cluster (secrets, LoRA adapters, a service for `argocd-mcp`). Never invent a tracked equivalent; label it as live-only.
+- Foundry's player roster — the `userMap` (Authentik email → Foundry user) and `adminUsers` list — lives in the `foundry-players` Secret, not in git values, so user emails stay out of the repo. It is operator-managed live state: change it by editing the Secret, not via a PR. `userMap` is `email=FoundryName` pairs split on `;`; repeating an email maps one identity to several users and the first is the join-page default. `adminUsers` is a comma-separated email allowlist. Both keys are required — the foundry-sso pod will not start without them.
 
 ## Non-negotiables
 

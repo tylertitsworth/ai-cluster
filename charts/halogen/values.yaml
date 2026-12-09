@@ -213,6 +213,11 @@ config:
   # Watches each agent tool result on the NPU; preview, not a security boundary.
   - key: HALOGEN_AGENT_GUARD
     value: watch
+  # Presence penalty inside the thinking block only: breaks reasoning
+  # repetition loops in long sessions (Peonist docs caveat: may add some
+  # non-English text to reasoning; visible output unaffected).
+  - key: HALOGEN_THINK_PRESENCE_PENALTY
+    value: "1.5"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/models/blobs/tokenizer

@@ -220,10 +220,11 @@ config:
   - key: HALOGEN_VISION_TOWER
     value: "1"
   - key: HALOGEN_CTX
-    value: "1048576"
+    value: "524288"
   # 512k pool at 16-bit KV (~24.7 KiB/position): deterministic fit on the
   # 64 GB box (measured working memory 8.9 GiB at MAX_TOK 32768). A single
-  # session may use up to the whole pool (CTX stays 1M); a second large
+  # session may use up to the whole pool (CTX = pool; flash_serve requires
+  # kv-pool >= ctx or the engine exits at startup); a second large
   # session waits or evicts the least-recently-used conversation cold.
   - key: HALOGEN_KV_POOL_POSITIONS
     value: "524288"

@@ -221,11 +221,14 @@ config:
     value: "1"
   - key: HALOGEN_CTX
     value: "1048576"
+  # 512k pool at 16-bit KV (~24.7 KiB/position): deterministic fit on the
+  # 64 GB box (measured working memory 8.9 GiB at MAX_TOK 32768). A single
+  # session may use up to the whole pool (CTX stays 1M); a second large
+  # session waits or evicts the least-recently-used conversation cold.
   - key: HALOGEN_KV_POOL_POSITIONS
-    value: "1048576"
-  # 1M pool at 8-bit KV (14.1 KiB/position) fits the 64 GB box; see spec.
-  - key: HALOGEN_KV8
-    value: "1"
+    value: "524288"
+  - key: HALOGEN_MAX_TOK
+    value: "32768"
   - key: HALOGEN_KV_SLOTS
     value: "4"
   - key: HALOGEN_PROMPT_CACHE

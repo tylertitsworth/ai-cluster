@@ -211,11 +211,15 @@ config:
   # Watches each agent tool result on the NPU; preview, not a security boundary.
   - key: HALOGEN_AGENT_GUARD
     value: watch
-  # Presence penalty inside the thinking block only: breaks reasoning
-  # repetition loops in long sessions (Peonist docs caveat: may add some
-  # non-English text to reasoning; visible output unaffected).
-  - key: HALOGEN_THINK_PRESENCE_PENALTY
-    value: "1.5"
+  # Bound reasoning: medium effort by default (server default was xhigh)
+  # plus a hard 8192-token thinking cap -- at cap the server inserts the
+  # budget sentence and </think>, forcing the answer/tool phase instead of
+  # looping filler reasoning toward the 27.8k answer-room cap. (Replaces
+  # the THINK_PRESENCE_PENALTY experiment: paraphrase loops persisted.)
+  - key: HALOGEN_REASONING_EFFORT
+    value: medium
+  - key: HALOGEN_MAX_THINKING_TOKENS
+    value: "8192"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/models/blobs/tokenizer

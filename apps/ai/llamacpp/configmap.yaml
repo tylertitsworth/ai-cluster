@@ -13,17 +13,20 @@ data:
       --image-max-tokens 4096 \
       -c 524288 \
       -np 1 \
+      --cache-reuse 256 \
+      --ctx-checkpoints 8 \
+      --checkpoint-min-step 32768 \
       -ngl 999 \
       -fa 1 \
       --fit off \
-      -ctk q4_0 \
-      -ctv q4_0 \
+      -ctk q8_0 \
+      -ctv q8_0 \
       -b 2048 \
-      -ub 512 \
+      -ub 2048 \
       --spec-type draft-mtp \
-      --spec-draft-hf ggml-org/Qwen4-35B-A3B-GGUF \
-      --spec-draft-model mtp-Qwen4-35B-A3B-Q8_0.gguf \
-      --spec-draft-n-max 3 \
+      --spec-draft-n-max 1 \
+      --spec-draft-type-k q4_0 \
+      --spec-draft-type-v q4_0 \
       --temp 1.0 \
       --top-p 0.95 \
       --top-k 20 \

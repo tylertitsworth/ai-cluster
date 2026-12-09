@@ -100,7 +100,7 @@ app-template:
 
       pod:
         hostIPC: true
-        terminationGracePeriodSeconds: 60
+        terminationGracePeriodSeconds: 10
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:

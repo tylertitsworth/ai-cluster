@@ -305,7 +305,7 @@ vLLM is retired now: automated sync is disabled on its Argo app and the chart st
 
 ### Halogen
 
-Halogen was the cluster's LLM inference engine until Qwen4-35B-A3B landed. It replaced the ollama, vLLM, and llama.cpp setups, and the switch came down to performance: I benchmarked the self-hosted server against the llama.cpp daily driver on framework-desktop, and it won on every axis that mattered for agent work. (The results doc was pulled from the benchmark PR before merge, so the numbers live here.)
+Halogen is the cluster's LLM inference engine. It replaced the ollama, vLLM, and llama.cpp setups, and the switch came down to performance: I benchmarked the self-hosted server against the llama.cpp daily driver on framework-desktop, and it won on every axis that mattered for agent work. (The results doc was pulled from the benchmark PR before merge, so the numbers live here.) Halogen was briefly parked when Qwen4-35B-A3B landed because it could not serve the new model yet; llama.cpp filled in, and Halogen took over again once 0.22 shipped native Qwen4 support.
 
 | | Drafted decode | Prefill @ 8K | Prefill @ 32K |
 |---|---:|---:|---:|
@@ -319,15 +319,15 @@ Halogen was the cluster's LLM inference engine until Qwen4-35B-A3B landed. It re
 - a prompt cache plus a 64 GiB disk cache so repeated agent prompts are cheap to re-serve
 - vision capabilities
 
-The model is Halogen's ht4 checkpoint (`halogen-qwen3.8-27b`, 12.8 GiB). A LoRA adapter is loaded on top of the base model and it costs about 2.5% of throughput but makes the output more concise, which is worth it since qwen3.8-27b likes to yap.
+The model is Halogen's Qwen4-35B-A3B ht4 checkpoint (`halogen-qwen4-35b-a3b`, 18.4 GB), downloaded on first start alongside its 20.5 GB n-gram lookup table, trained draft head, and vision tower. The old 27B checkpoint ran a LoRA adapter on top of the base model (about 2.5% of throughput for more concise output); there is no Qwen4 adapter.
 
-Halogen is parked now: its Deployment is scaled to zero so the single GPU can serve Qwen4 through llama.cpp.
+llama.cpp is parked now: its Deployment is scaled to zero so the single GPU can serve Qwen4 through Halogen, and its GGUF stays on the PVC for rollback.
 
 ### llama.cpp / Qwen4
 
-Qwen4-35B-A3B is served by the `llama-cpp` Application (`apps/ai/llama-cpp.yaml`, manifests in `apps/ai/llamacpp/`) on `framework-desktop`, replacing Halogen on the one GPU. `llama-server` downloads `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start and serves the OpenAI-compatible API on `ollama:11434` (Tailscale host `ollama`).
+Qwen4-35B-A3B is served by Halogen (above). The `llama-cpp` Application (`apps/ai/llama-cpp.yaml`, manifests in `apps/ai/llamacpp/`) is parked at zero replicas for rollback; while active it downloaded `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start and served the OpenAI-compatible API on `ollama:11434` (Tailscale host `ollama`).
 
-The 1M-token window is native. Qwen4 only grows a KV cache on 10 of its 40 layers, so the full context fits in the node's shared GPU memory with `q4_0` KV, and the Deployment reserves 52Gi so the scheduler leaves room for kubelet and other pods. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` pulls the Q8_0 layer-40 MTP sidecar to draft at depth 3. Vision is enabled: the 0.57 GiB Q8_0 mmproj auto-downloads and offloads to the GPU, with `--image-max-tokens 4096` (the model maximum) instead of the default 2116 cap.
+Its parked configuration ran the full native 1M-token window on one slot. Qwen4 only grows a KV cache on 10 of its 40 layers, so the full context fits in the node's shared GPU memory with `q4_0` KV, and the Deployment reserves 52Gi so the scheduler leaves room for kubelet and other pods. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` pulls the Q8_0 layer-40 MTP sidecar to draft at depth 3. Vision is enabled: the 0.57 GiB Q8_0 mmproj auto-downloads and offloads to the GPU, with `--image-max-tokens 4096` (the model maximum) instead of the default 2116 cap.
 
 ### OpenCode
 

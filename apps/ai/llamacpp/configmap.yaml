@@ -11,8 +11,11 @@ data:
       -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M \
       --alias Qwen4-35B-A3B \
       --image-max-tokens 4096 \
-      -c 524288 \
-      -np 1 \
+      -c 1048576 \
+      -np 2 \
+      --kv-unified \
+      --kv-unified-per-slot 524288 \
+      --cache-reuse 256 \
       -ngl 999 \
       -fa 1 \
       --fit off \

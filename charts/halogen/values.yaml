@@ -100,7 +100,12 @@ app-template:
 
       pod:
         hostIPC: true
-        terminationGracePeriodSeconds: 60
+        # 10s, not 60s: the exporter exits instantly on SIGTERM (handler +
+        # exec), but the main entrypoint's stop_engine waits up to 30s+30s
+        # for engine/API/NPU, so a 60s grace makes every rollout burn the
+        # full minute. Prompt-cache disk rows are written behind requests,
+        # so a SIGKILL at 10s risks at most a torn last cache record.
+        terminationGracePeriodSeconds: 10
         affinity:
           nodeAffinity:
             requiredDuringSchedulingIgnoredDuringExecution:

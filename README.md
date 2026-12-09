@@ -327,7 +327,7 @@ llama.cpp is parked now: its Deployment is scaled to zero so the single GPU can 
 
 Qwen4-35B-A3B is served by Halogen (above). The `llama-cpp` Application (`apps/ai/llama-cpp.yaml`, manifests in `apps/ai/llamacpp/`) is parked at zero replicas for rollback; while active it downloaded `ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M` into the `ollama-data` PVC on first start and served the OpenAI-compatible API on `ollama:11434` (Tailscale host `ollama`).
 
-Its parked configuration ran the full native 1M-token window on one slot. Qwen4 only grows a KV cache on 10 of its 40 layers, so the full context fits in the node's shared GPU memory with `q4_0` KV, and the Deployment reserves 52Gi so the scheduler leaves room for kubelet and other pods. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` pulls the Q8_0 layer-40 MTP sidecar to draft at depth 3. Vision is enabled: the 0.57 GiB Q8_0 mmproj auto-downloads and offloads to the GPU, with `--image-max-tokens 4096` (the model maximum) instead of the default 2116 cap.
+Its parked configuration ran a 524,288-token window on one slot. Qwen4 only grows a KV cache on 10 of its 40 layers, so the full context fits in the node's shared GPU memory with `q4_0` KV, and the Deployment reserves 52Gi so the scheduler leaves room for kubelet and other pods. The 20B PLE n-gram table is lazy-loaded from disk by llama.cpp's default `--lazy-mode auto`, and `--spec-type draft-mtp` pulls the Q8_0 layer-40 MTP sidecar to draft at depth 3. Vision is enabled: the 0.57 GiB Q8_0 mmproj auto-downloads and offloads to the GPU, with `--image-max-tokens 4096` (the model maximum) instead of the default 2116 cap.
 
 ### OpenCode
 

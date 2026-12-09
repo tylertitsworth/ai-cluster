@@ -26,8 +26,10 @@ ingress:
 sso:
   enabled: false
   image:
-    repository: ghcr.io/drakknar/foundry-sso
-    tag: "13"
+    # Patched upstream image: an identity may only join as the Foundry user it is
+    # mapped to. Revert to ghcr.io/drakknar/foundry-sso once upstream offers it.
+    repository: ghcr.io/tylertitsworth/foundry-sso-patch
+    tag: latest
   foundryUrl: http://foundry:80
   adminUsers: ""
   userMap: ""

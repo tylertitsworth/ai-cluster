@@ -2,6 +2,9 @@
 """Unit tests for the Halogen in-flight token exporter."""
 import importlib.util
 import os
+import signal
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -81,7 +84,9 @@ class TestInFlightExporter(unittest.TestCase):
             existing.write_text("old")
             os.utime(existing, (2, 2))
             missing = str(Path(tmp) / "smoke_ollama_main-zzz.log")
-            self.assertEqual(exporter.select_log([missing, str(existing)]), str(existing))
+            self.assertEqual(
+                exporter.select_log([missing, str(existing)]), str(existing)
+            )
 
     def test_log_pattern_matches_the_pod_log_directory(self):
         self.assertEqual(
@@ -105,6 +110,31 @@ class TestInFlightExporter(unittest.TestCase):
         tracker.observe(128, 100)
         self.assertGreaterEqual(time.monotonic() - began, 0.1)
         holder.join(1)
+
+    def test_sigterm_exits_immediately_and_cleanly(self):
+        env = {
+            **os.environ,
+            "POD_NAME": "halogen-test",
+            "PORT": "18799",
+            "LOG_DIR": "/nonexistent",
+        }
+        proc = subprocess.Popen(
+            [sys.executable, str(SCRIPT)],
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        try:
+            time.sleep(1.5)
+            self.assertIsNone(proc.poll(), "exporter exited before SIGTERM")
+            started = time.monotonic()
+            proc.send_signal(signal.SIGTERM)
+            returncode = proc.wait(timeout=3)
+            self.assertLess(time.monotonic() - started, 3)
+            self.assertEqual(returncode, 0)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
 
 
 if __name__ == "__main__":

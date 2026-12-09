@@ -75,7 +75,7 @@ app-template:
             - -c
             - |
               pip install prometheus-client
-              python3 /opt/inflight/inflight_exporter.py
+              exec python3 /opt/inflight/inflight_exporter.py
           env:
             - name: POD_NAME
               valueFrom:

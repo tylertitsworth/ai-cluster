@@ -3,6 +3,7 @@
 import glob
 import os
 import re
+import signal
 import time
 from threading import Lock, Thread
 
@@ -32,7 +33,9 @@ def parse_log_line(line):
 
 
 class TokenTracker:
-    def __init__(self, stale_seconds=STALE_SECONDS, counter=GENERATED_TOTAL, gauge=INFLIGHT_TOTAL):
+    def __init__(
+        self, stale_seconds=STALE_SECONDS, counter=GENERATED_TOTAL, gauge=INFLIGHT_TOTAL
+    ):
         self.entries = {}
         self.stale_seconds = stale_seconds
         self.counter = counter
@@ -58,7 +61,8 @@ class TokenTracker:
             now = time.time()
             self.gauge.set(
                 sum(
-                    c for c, seen in self.entries.values()
+                    c
+                    for c, seen in self.entries.values()
                     if now - seen <= self.stale_seconds
                 )
             )
@@ -74,6 +78,7 @@ def select_log(matches):
             return os.path.getmtime(path)
         except OSError:
             return 0
+
     return max(matches, key=mtime) if matches else None
 
 
@@ -94,7 +99,11 @@ def tail_logs(log_dir, pod_name, tracker):
         if path is not None:
             try:
                 stat = os.stat(path)
-                if handle is None or stat.st_ino != inode or stat.st_size < handle.tell():
+                if (
+                    handle is None
+                    or stat.st_ino != inode
+                    or stat.st_size < handle.tell()
+                ):
                     if handle:
                         handle.close()
                     handle = open(path, "r", errors="replace")
@@ -115,7 +124,15 @@ def tail_logs(log_dir, pod_name, tracker):
         time.sleep(1)
 
 
+def _exit_on_shutdown_signal(signum, frame):
+    # As PID 1 the kernel only delivers signals with a handler installed.
+    # Exit at once instead of letting kubelet burn the termination grace.
+    os._exit(0)
+
+
 def main():
+    signal.signal(signal.SIGTERM, _exit_on_shutdown_signal)
+    signal.signal(signal.SIGINT, _exit_on_shutdown_signal)
     pod_name = os.environ.get("POD_NAME")
     if not pod_name:
         print("POD_NAME is required", flush=True)

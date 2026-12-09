@@ -14,8 +14,6 @@ data:
       -c 524288 \
       -np 1 \
       --cache-reuse 256 \
-      --ctx-checkpoints 8 \
-      --checkpoint-min-step 32768 \
       -ngl 999 \
       -fa 1 \
       --fit off \

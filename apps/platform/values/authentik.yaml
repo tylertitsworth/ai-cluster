@@ -224,7 +224,7 @@ additionalObjects:
     spec:
       ingressClassName: tailscale
       rules:
-        - host: pihole
+        - host: pihole-ui
           http:
             paths:
               - path: /
@@ -236,7 +236,7 @@ additionalObjects:
                       number: 80
       tls:
         - hosts:
-            - pihole
+            - pihole-ui
 
 # Mount the pre-created Secrets into both the server and worker pods.
 global:

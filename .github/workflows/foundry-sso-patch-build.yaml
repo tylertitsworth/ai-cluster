@@ -1,0 +1,22 @@
+name: build-foundry-sso-patch-container
+permissions:
+  contents: read
+  packages: write
+on:
+  workflow_dispatch: null
+  push:
+    branches:
+      - main
+    paths:
+      - 'foundry-sso-patch/**'
+  pull_request:
+    paths:
+      - 'foundry-sso-patch/**'
+jobs:
+  build:
+    uses: ./.github/workflows/build-container.yaml
+    with:
+      image: foundry-sso-patch
+      context: foundry-sso-patch
+      dockerfile: ./foundry-sso-patch/Dockerfile
+      platforms: linux/amd64

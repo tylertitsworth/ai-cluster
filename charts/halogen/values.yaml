@@ -1,6 +1,6 @@
-# Halogen inference server — Qwen3.8-27B GGUF benchmark on framework-desktop.
-# Reuses the Swift Q6_K GGUF already on the ollama-data PVC; the head/tokenizer
-# are fetched beside it on first start by HALOGEN_DOWNLOAD.
+# Halogen inference server — Qwen4-35B-A3B on framework-desktop.
+# HALOGEN_DOWNLOAD fetches the checkpoint, n-gram table, draft head, vision
+# tower and tokenizer onto the ollama-data PVC on first start.
 app-template:
   controllers:
     halogen:
@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/peonist-ai/halogen-flash-server
-            tag: "0.21.0"
+            tag: "0.22.4"
             pullPolicy: IfNotPresent
           command:
             - /bin/bash
@@ -194,12 +194,12 @@ app-template:
 # Published defaults kept 1:1: CTX, prompt cache, slots.
 # Forced deviations for the 64 GB box: KV pool and host reserve.
 config:
-  # The Swift Q6_K GGUF is architecture qwen35; Halogen 0.21.0 reads qwen4exp
-  # GGUFs only. Serve the engine's own 27B ht4 checkpoint instead.
+  # Halogen 0.22.x serves Qwen4-35B-A3B natively; the engine is picked from
+  # the checkpoint file, and the n-gram table/draft head sit beside it.
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/qwen38-27b-ht4.hgn
+    value: /root/.ollama/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD
-    value: peonist-ai/halogen-qwen3.8-27b-ht4
+    value: peonist-ai/halogen-qwen4-35b-a3b-ht4
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_MAX_TOKENS_DEFAULT
@@ -207,7 +207,7 @@ config:
   - key: HALOGEN_QUEUE_TIMEOUT
     value: "7200"
   - key: HALOGEN_MODEL_ID
-    value: halogen-qwen3.8-27b
+    value: halogen-qwen4-35b-a3b
   - key: HALOGEN_NPU_MODELS
     value: decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b
   # Watches each agent tool result on the NPU; preview, not a security boundary.
@@ -216,12 +216,16 @@ config:
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/models/blobs/tokenizer
+  # Vision tower file sits beside the checkpoint; the flag enables images.
   - key: HALOGEN_VISION_TOWER
-    value: /root/.ollama/qwen38-27b-vision.hgn
+    value: "1"
   - key: HALOGEN_CTX
-    value: "200000"
+    value: "1048576"
   - key: HALOGEN_KV_POOL_POSITIONS
-    value: "200000"
+    value: "1048576"
+  # 1M pool at 8-bit KV (14.1 KiB/position) fits the 64 GB box; see spec.
+  - key: HALOGEN_KV8
+    value: "1"
   - key: HALOGEN_KV_SLOTS
     value: "4"
   - key: HALOGEN_PROMPT_CACHE

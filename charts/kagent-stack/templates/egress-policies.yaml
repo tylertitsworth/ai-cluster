@@ -5,7 +5,7 @@ metadata:
   namespace: kagent
 spec:
   destinations:
-    - origin: http://ollama.ollama.svc.cluster.local:11434
+    - origin: http://halogen.ollama.svc.cluster.local:8731
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: EgressPolicy

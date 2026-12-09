@@ -5,9 +5,9 @@ metadata:
   namespace: kagent
 spec:
   provider: OpenAI
-  model: Qwen4-35B-A3B
+  model: halogen-qwen4-35b-a3b
   openAI:
-    baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
+    baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
     apiFormat: chatCompletions
     timeout: 7200
   stream: true
@@ -21,8 +21,8 @@ spec:
   apiKeySecret: ollama-dummy-key
   apiKeySecretKey: api-key
   provider: OpenAI
-  model: Qwen4-35B-A3B
+  model: halogen-qwen4-35b-a3b
   openAI:
-    baseUrl: http://ollama.ollama.svc.cluster.local:11434/v1
+    baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
     apiFormat: responses
   stream: true

@@ -1,4 +1,4 @@
 app-template:
   controllers:
     halogen:
-      replicas: 0
+      replicas: 1

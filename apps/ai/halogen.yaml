@@ -1,4 +1,4 @@
-# Halogen inference server (Qwen3.8-27B GGUF benchmark)
+# Halogen inference server (Qwen4-35B-A3B)
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

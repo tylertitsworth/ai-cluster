@@ -126,6 +126,9 @@ spec:
               mountPath: /data
             - name: shim
               mountPath: /shim
+            - name: players
+              mountPath: /players
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -133,4 +136,11 @@ spec:
         - name: shim
           configMap:
             name: foundry-sso-v13
+        - name: players
+          secret:
+            secretName: {{ .Values.sso.players.secretName }}
+            optional: true
+            items:
+              - key: playerPasswords.json
+                path: playerPasswords.json
 {{- end }}

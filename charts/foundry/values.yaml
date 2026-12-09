@@ -31,16 +31,16 @@ sso:
     repository: ghcr.io/tylertitsworth/foundry-sso-patch
     tag: latest
   foundryUrl: http://foundry:80
-  adminUsers: ""
-  userMap: ""
   gmUsers: ""
   tableUser: Table
   data:
     size: 256Mi
     storageClass: longhorn
-  # Operator-created Secret holding one JSON file, playerPasswords.json, that
-  # maps each Foundry user to their own game password. Optional: without it
-  # foundry-sso falls back to the shared FOUNDRY_PASSWORD.
+  # Operator-created Secret, live-only, holding the player access roster and
+  # passwords so user emails stay out of git: playerPasswords.json (each Foundry
+  # user -> their own game password), plus the adminUsers and userMap keys that
+  # feed ADMIN_USERS / USER_MAP. The roster keys are required; without them the
+  # pod will not start.
   players:
     secretName: foundry-players
   gate:

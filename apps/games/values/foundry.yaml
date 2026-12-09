@@ -48,6 +48,3 @@ ingress:
 
 sso:
   enabled: true
-  adminUsers: "titswortht@gmail.com,eleventhour58@gmail.com"
-  # An identity may map to more than one Foundry user; the first entry is the default.
-  userMap: "titswortht@gmail.com=Grandpa;eleventhour58@gmail.com=Gamemaster Doug;eleventhour58@gmail.com=Test User"

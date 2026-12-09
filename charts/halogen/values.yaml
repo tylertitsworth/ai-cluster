@@ -211,13 +211,10 @@ config:
   # Watches each agent tool result on the NPU; preview, not a security boundary.
   - key: HALOGEN_AGENT_GUARD
     value: watch
-  # Bound reasoning: medium effort by default (server default was xhigh)
-  # plus a hard 8192-token thinking cap -- at cap the server inserts the
-  # budget sentence and </think>, forcing the answer/tool phase instead of
-  # looping filler reasoning toward the 27.8k answer-room cap. (Replaces
-  # the THINK_PRESENCE_PENALTY experiment: paraphrase loops persisted.)
+  # Bound reasoning: low effort (template levels are low|high|xhigh;
+  # medium maps to high) plus a hard 8192-token thinking cap.
   - key: HALOGEN_REASONING_EFFORT
-    value: medium
+    value: low
   - key: HALOGEN_MAX_THINKING_TOKENS
     value: "8192"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.

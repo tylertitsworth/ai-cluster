@@ -70,3 +70,22 @@ spec:
   destinations:
     - origin: https://pypi.org
     - origin: https://files.pythonhosted.org
+---
+# OS package and tool download hosts for standalone Sandboxes (devtools
+# SandboxTemplate) and actor shells. Observed failures: agent sessions could
+# not install git/curl/python3/jq or fetch helm/kubectl binaries because
+# these origins were unreachable. Referenced by the devtools template and by
+# the local-halogen-admin Agent.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: allow-devtool-downloads
+  namespace: kagent
+spec:
+  destinations:
+    - origin: https://get.helm.sh
+    - origin: https://objects.githubusercontent.com
+    - origin: https://dl.k8s.io
+    - origin: https://archive.ubuntu.com
+    - origin: https://security.ubuntu.com
+    - origin: https://deb.debian.org

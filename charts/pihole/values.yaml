@@ -47,8 +47,13 @@ app-template:
               memory: 512Mi
 
   service:
+    # DNS entrypoint, the only one exposed to the tailnet (L3 proxy carries
+    # every port the Service declares, so it keeps 53 only — the UI stays
+    # behind Authentik with no direct path). primary keeps the rendered name
+    # at "pihole" (the tailscale proxy is parented to that name).
     main:
       controller: pihole
+      primary: true
       annotations:
         tailscale.com/expose: "true"
         tailscale.com/hostname: "pihole"
@@ -61,6 +66,12 @@ app-template:
         dns-udp:
           port: 53
           protocol: UDP
+
+    # UI entrypoint for the Authentik reverse proxy (pihole-ui tailnet host);
+    # reached in-cluster only, never exposed to the tailnet directly.
+    ui:
+      controller: pihole
+      ports:
         http:
           port: 80
           protocol: TCP

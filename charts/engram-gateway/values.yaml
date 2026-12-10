@@ -1,16 +1,10 @@
-# engram-gateway — Engram memory as remote MCP (FullFran/engram-gateway).
-# Image tag is pinned to the upstream commit SHA built by
-# .github/workflows/build-engram-gateway.yaml (never :latest).
-# Full app-template schema: https://github.com/bjw-s-labs/helm-charts/tree/main/charts/app-template
 app-template:
   controllers:
     engram-gateway:
       replicas: 1
-      strategy: Recreate   # single RWO PVC; gateway uses WAL-mode SQLite (local filesystem)
+      strategy: Recreate
 
       pod:
-        # Image is linux/arm64 only; the Jetson NPU nodes are always-on
-        # arm64 with Longhorn replicas, unlike the x86 Framework machines.
         nodeSelector:
           kubernetes.io/hostname: npu01.local
 
@@ -18,11 +12,11 @@ app-template:
         main:
           image:
             repository: ghcr.io/tylertitsworth/engram-gateway
-            tag: ef66382   # pin: FullFran/engram-gateway commit ef6638211a715ddd96f4d2070e7ff0fef9f22efe
+            tag: ef66382
             pullPolicy: IfNotPresent
 
           imagePullSecrets:
-            - name: ghcr-pull   # private ghcr image; secret pre-created in the namespace
+            - name: ghcr-pull
 
           env:
             PORT: "3000"
@@ -30,12 +24,9 @@ app-template:
             PUBLIC_BASE_URL: https://engram.tail79a5c8.ts.net
             TRUST_PROXY: "1"
             ALLOWED_GITHUB_LOGINS: tylertitsworth
-            # Encrypted backups onto the same PVC; key file from Secret
-            # engram-gateway-backup-key (key: backup.key). Values are live-only.
             BACKUP_DIR: /data/backups
             BACKUP_KEY_FILE: /run/secrets/engram-backup/backup.key
 
-          # GITHUB_CLIENT_ID from live Secret engram-gateway-oauth (key: client-id).
           envFrom:
             - secretRef:
                 name: engram-gateway-oauth
@@ -87,8 +78,8 @@ app-template:
     main:
       enabled: true
       className: tailscale
-      # No proxy-class pin: tailscale's default placement is used, so a
-      # sleeping/laptop proxy node can never take the endpoint down.
+      annotations:
+        tailscale.com/proxy-class: pin-npu01
       hosts:
         - host: engram.tail79a5c8.ts.net
           paths:
@@ -110,8 +101,6 @@ app-template:
       retain: true
       globalMounts:
         - path: /data
-    # Backup encryption key (key: backup.key), mounted for BACKUP_KEY_FILE.
-    # Secret is pre-created live in the namespace; never committed.
     backup-key:
       type: secret
       name: engram-gateway-backup-key

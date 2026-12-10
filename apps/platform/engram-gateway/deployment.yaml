@@ -46,8 +46,7 @@ spec:
                   name: engram-gateway-oauth
                   key: client-id
             # Encrypted backups onto the same PVC; key file comes from the
-            # engram-gateway-backup-key Secret (key: backup.key). See
-            # docs/engram-gateway.md.
+            # engram-gateway-backup-key Secret (key: backup.key).
             - name: BACKUP_DIR
               value: /data/backups
             - name: BACKUP_KEY_FILE

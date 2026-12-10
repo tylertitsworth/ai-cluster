@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-mcp-server
+  namespace: kagent
+  labels:
+    app: argocd-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: argocd-mcp-server
+  template:
+    metadata:
+      labels:
+        app: argocd-mcp-server
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: argocd-mcp-server
+          image: ghcr.io/argoproj-labs/mcp-for-argocd@sha256:93dd25194e0d34c4364deda3c907e39049d2023f84f262005359d529e46e0ff9
+          args:
+            - http
+            - --port
+            - "3000"
+            - --bind-address
+            - 0.0.0.0
+            - --stateless
+            - --allow-unauthenticated
+          env:
+            - name: ARGOCD_BASE_URL
+              value: https://argocd-server.argocd.svc
+            - name: ARGOCD_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: argocd-mcp-token
+                  key: ARGOCD_API_TOKEN
+            - name: NODE_TLS_REJECT_UNAUTHORIZED
+              value: "0"
+            - name: MCP_READ_ONLY
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 3000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: argocd-mcp-server
+  namespace: kagent
+  labels:
+    app: argocd-mcp-server
+spec:
+  type: ClusterIP
+  selector:
+    app: argocd-mcp-server
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

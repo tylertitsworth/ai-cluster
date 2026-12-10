@@ -40,6 +40,7 @@ metadata:
     app.kubernetes.io/part-of: argocd
 data:
   accounts.admin: apiKey, login
+  accounts.argocd-mcp: apiKey
   oidc.config: |
     name: Authentik
     issuer: https://authentik.tail79a5c8.ts.net/application/o/argo-cd/
@@ -159,6 +160,16 @@ data:
     p, role:editor, applications, sync, */*, allow
     p, role:editor, applications, update, */*, allow
     p, role:editor, applications, action/*, */*, allow
+    p, role:argocd-mcp-ro, applications, get, */*, allow
+    p, role:argocd-mcp-ro, applications, list, */*, allow
+    p, role:argocd-mcp-ro, applications, watch, */*, allow
+    p, role:argocd-mcp-ro, projects, get, *, allow
+    p, role:argocd-mcp-ro, projects, list, *, allow
+    p, role:argocd-mcp-ro, clusters, get, *, allow
+    p, role:argocd-mcp-ro, clusters, list, *, allow
+    p, role:argocd-mcp-ro, repositories, get, *, allow
+    p, role:argocd-mcp-ro, repositories, list, *, allow
+    g, argocd-mcp, role:argocd-mcp-ro
   scopes: '[groups]'
 ---
 apiVersion: monitoring.coreos.com/v1

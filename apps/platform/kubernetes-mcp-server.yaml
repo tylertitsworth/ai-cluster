@@ -12,10 +12,12 @@ spec:
   project: default
   source:
     repoURL: https://github.com/containers/kubernetes-mcp-server.git
-    targetRevision: v0.0.66
+    targetRevision: v0.2.0
     path: charts/kubernetes-mcp-server
     helm:
       valuesObject:
+        image:
+          version: v0.2.0
         ingress:
           enabled: true
           className: tailscale
@@ -28,9 +30,17 @@ spec:
             tailscale.com/proxy-class: pin-orinnx01
         config:
           port: "8080"
-          cluster_provider: in-cluster
-          disable_multi_cluster: true
           read_only: true
+          cluster_provider_strategy: in-cluster
+          cluster_auth_mode: kubeconfig
+          toolsets:
+            - core
+            - config
+            - observability/metrics
+          toolset_configs:
+            observability/metrics:
+              auth_mode: kubeconfig
+              prometheus_url: http://prometheus-operated.grafana.svc.cluster.local:9090
         rbac:
           create: true
           extraClusterRoleBindings:

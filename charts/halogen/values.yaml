@@ -190,6 +190,44 @@ app-template:
           path: /metrics
           interval: 5s
 
+  # Default-deny ingress/egress for the halogen pod. 10.42.0.0/15 covers the
+  # pod CIDR (10.42/16) and service CIDR (10.43/16): in-cluster clients,
+  # Prometheus scrapes, CoreDNS, kubelet probes (node alias 10.42.3.1) and
+  # the Tailscale ingress proxy are all cluster-internal sources.
+  networkpolicies:
+    main:
+      controller: halogen
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/instance: halogen
+      policyTypes:
+        - Ingress
+        - Egress
+      rules:
+        ingress:
+          - from:
+              - ipBlock:
+                  cidr: 10.42.0.0/15
+            ports:
+              - protocol: TCP
+                port: 8731
+              - protocol: TCP
+                port: 8732
+        egress:
+          # Cluster-internal only on any port (pods, services, DNS).
+          - to:
+              - ipBlock:
+                  cidr: 10.42.0.0/15
+          # Internet downloads at startup only: entrypoint `hf download` on a
+          # fresh PVC and the sidecar's pip install. HTTPS by port because
+          # the HF/PyPI CDN addresses are not pinnable by IP.
+          - to:
+              - ipBlock:
+                  cidr: 0.0.0.0/0
+            ports:
+              - protocol: TCP
+                port: 443
+
 # Rendered into halogen-config and injected with envFrom.
 # Published defaults kept 1:1: CTX, prompt cache, slots.
 # Forced deviations for the 64 GB box: KV pool and host reserve.

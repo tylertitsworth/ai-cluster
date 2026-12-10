@@ -12,7 +12,7 @@ on this cluster.
 | `devtools` SandboxTemplate (`charts/kagent-stack/templates/sandbox-template.yaml`) | The `python` template image is minimal: no shell tooling beyond python, no git, no helm/kubectl, so agents could not render Helm charts or validate manifests before contributing them. |
 | `allow-devtool-downloads` attached to `local-halogen-admin` (`charts/kagent-stack/templates/agents.yaml`) | The same download failures occurred in the admin agent's actor shell, not only in sandboxes. |
 | Guardrail text in both system prompts | (a) Large files (README.md, AGENTS.md) exceed the GitHub contents API practical write size and broke full-file writes; (b) `fsGroup` on a PVC makes the kubelet recursively chmod, which loosened a gateway secret file from 0600 to 0660 and crashlooped the app. |
-| Init-container chown in `charts/engram-gateway/values.yaml` | Same fsGroup failure — chown (which preserves file modes) replaces fsGroup (which changes them). |
+| Engram gateway volume ownership (`charts/engram-gateway/values.yaml`) | `fsGroup` was removed because its recursive chmod loosened the gateway's secret file modes. Ownership was instead fixed with a one-time manual `chown -R 1001:1001 /data` (verified live); the chart keeps `runAsUser`/`runAsGroup: 1001` and no init container. |
 
 ## Bootstrapping the devtools sandbox
 

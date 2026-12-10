@@ -7,6 +7,8 @@ app-template:
       pod:
         nodeSelector:
           kubernetes.io/hostname: npu01.local
+        imagePullSecrets:
+          - name: ghcr-pull
 
       containers:
         main:
@@ -14,9 +16,6 @@ app-template:
             repository: ghcr.io/tylertitsworth/engram-gateway
             tag: ef66382
             pullPolicy: IfNotPresent
-
-          imagePullSecrets:
-            - name: ghcr-pull
 
           env:
             PORT: "3000"

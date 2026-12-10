@@ -1,4 +1,21 @@
 # Kubernetes MCP Server - read-only cluster access via MCP
+# Upgraded to chart/app v0.2.0. Values mapping from v0.0.66:
+#   config.read_only                -> config.read_only (unchanged key)
+#   config.cluster_provider         -> config.cluster_provider_strategy
+#   config.disable_multi_cluster    -> dropped (key does not exist in v0.2.0;
+#                                       the in-cluster single-cluster provider is
+#                                       selected by cluster_provider_strategy,
+#                                       multi-cluster came later and is off)
+#   (new) config.cluster_auth_mode: kubeconfig -> server uses its own
+#                                       ServiceAccount identity, not the MCP
+#                                       client's bearer token, so the
+#                                       read-only guarantee is actually enforced
+#   (new) config.toolsets + toolset_configs.observability/metrics -> enables
+#                                       the observability/metrics toolset
+#                                       pointed at this cluster's Prometheus
+#                                       (kube-prometheus-stack in ns grafana,
+#                                       prometheus-operated service, port 9090)
+#   rbac.*                           -> unchanged schema in v0.2.0
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -12,7 +29,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/containers/kubernetes-mcp-server.git
-    targetRevision: v0.0.66
+    targetRevision: v0.2.0
     path: charts/kubernetes-mcp-server
     helm:
       valuesObject:
@@ -28,9 +45,17 @@ spec:
             tailscale.com/proxy-class: pin-orinnx01
         config:
           port: "8080"
-          cluster_provider: in-cluster
-          disable_multi_cluster: true
           read_only: true
+          cluster_provider_strategy: in-cluster
+          cluster_auth_mode: kubeconfig
+          toolsets:
+            - core
+            - config
+            - observability/metrics
+          toolset_configs:
+            observability/metrics:
+              auth_mode: kubeconfig
+              prometheus_url: http://prometheus-operated.grafana.svc.cluster.local:9090
         rbac:
           create: true
           extraClusterRoleBindings:

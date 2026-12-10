@@ -8,12 +8,21 @@ app-template:
       replicas: 1
       strategy: Recreate   # single RWO PVC; gateway uses WAL-mode SQLite (local filesystem)
 
+      pod:
+        # Image is linux/arm64 only; the Jetson NPU nodes are always-on
+        # arm64 with Longhorn replicas, unlike the x86 Framework machines.
+        nodeSelector:
+          kubernetes.io/hostname: npu01.local
+
       containers:
         main:
           image:
             repository: ghcr.io/tylertitsworth/engram-gateway
             tag: ef66382   # pin: FullFran/engram-gateway commit ef6638211a715ddd96f4d2070e7ff0fef9f22efe
             pullPolicy: IfNotPresent
+
+          imagePullSecrets:
+            - name: ghcr-pull   # private ghcr image; secret pre-created in the namespace
 
           env:
             PORT: "3000"
@@ -78,8 +87,8 @@ app-template:
     main:
       enabled: true
       className: tailscale
-      annotations:
-        tailscale.com/proxy-class: pin-framework-13-laptop
+      # No proxy-class pin: tailscale's default placement is used, so a
+      # sleeping/laptop proxy node can never take the endpoint down.
       hosts:
         - host: engram.tail79a5c8.ts.net
           paths:

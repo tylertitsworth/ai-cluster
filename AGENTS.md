@@ -20,6 +20,7 @@ This repository is the GitOps source of truth for a home k3s cluster (Turing Pi 
 - No live cluster mutations from an agent session: no `kubectl apply`, Argo CD sync, rollout restart, or resource deletion. A human syncs after merge. Use client-side dry-runs for validation.
 - Never inline secrets, tokens, or passwords in YAML or docs. Use pre-created Secrets such as `ollama-dummy-key`, `github-mcp-pat`, `ghcr-pull`, `synology-csi-client-info`, and the `kagent-postgres-*` refs. The literal password in `apps/platform/kagent-postgres.yaml` is legacy debt — do not copy it.
 - `.opencode/`, `.claude/`, `.cursor/`, `.worktrees/`, and `files/` are gitignored. Use worktrees under `.worktrees/` and scratch files under `/tmp/opencode`; stage explicit paths and never run `git add -A`.
+- Never commit `docs/superpowers/` (brainstorming/planning skill specs and plans). They are local scratch only (gitignored); put the rationale in the PR body instead.
 - Do not co-schedule heavy work on `framework-desktop`: Halogen has 56Gi Guaranteed memory, one GPU, and locked weights. Do not scale the parked inference engines up without a human decision.
 - Ask first before touching CRD Applications, `syncPolicy`, finalizers or `ignoreDifferences`, PVCs and storage classes, Tailscale ProxyClasses or connectors, etcd backup jobs, `manifests/`, or anything that deletes data.
 - Keep PRs scoped to one stack where possible; unrelated cleanups make GitOps syncs harder to attribute and revert.

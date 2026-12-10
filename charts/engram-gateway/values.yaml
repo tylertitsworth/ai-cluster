@@ -25,10 +25,11 @@ app-template:
             ALLOWED_GITHUB_LOGINS: tylertitsworth
             BACKUP_DIR: /data/backups
             BACKUP_KEY_FILE: /run/secrets/engram-backup/backup.key
-
-          envFrom:
-            - secretRef:
-                name: engram-gateway-oauth
+            GITHUB_CLIENT_ID:
+              valueFrom:
+                secretKeyRef:
+                  name: engram-gateway-oauth
+                  key: client-id
 
           probes:
             liveness:
@@ -105,5 +106,4 @@ app-template:
       name: engram-gateway-backup-key
       globalMounts:
         - path: /run/secrets/engram-backup
-          subPath: backup.key
           readOnly: true

@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: engram-gateway
+  namespace: engram
+  labels:
+    app.kubernetes.io/instance: engram-gateway
+    app.kubernetes.io/name: engram-gateway
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: engram-gateway
+      app.kubernetes.io/name: engram-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: engram-gateway
+        app.kubernetes.io/name: engram-gateway
+    spec:
+      containers:
+        - name: engram-gateway
+          # Pinned image tag built by .github/workflows/build-engram-gateway.yaml
+          # from FullFran/engram-gateway commit ef6638211a715ddd96f4d2070e7ff0fef9f22efe.
+          image: ghcr.io/tylertitsworth/engram-gateway:ef66382
+          ports:
+            - containerPort: 3000
+              name: http
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "3000"
+            - name: AUTH_MODE
+              value: oauth
+            - name: PUBLIC_BASE_URL
+              value: https://engram.tail79a5c8.ts.net
+            - name: TRUST_PROXY
+              value: "1"
+            - name: ALLOWED_GITHUB_LOGINS
+              value: tylertitsworth
+            - name: GITHUB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: engram-gateway-oauth
+                  key: client-id
+            # Encrypted backups onto the same PVC; key file comes from the
+            # engram-gateway-backup-key Secret (key: backup.key). See
+            # docs/engram-gateway.md.
+            - name: BACKUP_DIR
+              value: /data/backups
+            - name: BACKUP_KEY_FILE
+              value: /run/secrets/engram-backup/backup.key
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 12
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: engram-data
+              mountPath: /data
+            - name: engram-backup-key
+              mountPath: /run/secrets/engram-backup
+              readOnly: true
+      volumes:
+        - name: engram-data
+          persistentVolumeClaim:
+            claimName: engram-data
+        - name: engram-backup-key
+          secret:
+            secretName: engram-gateway-backup-key
+            defaultMode: 0400

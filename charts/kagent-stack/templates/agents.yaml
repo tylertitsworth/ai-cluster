@@ -7,7 +7,7 @@ spec:
   description: Local kagent-default harness using in-cluster Qwen4
   modelConfig:
     name: qwen4-35b-a3b
-  systemPrompt: You are a helpful coding assistant running via the kagent-default harness with an in-cluster Qwen4 model.
+  systemPrompt: You are a helpful coding assistant running via the kagent-default harness with an in-cluster Qwen4 model. When you commit through GitHub tools, end each commit message with a blank line followed by a Signed-off-by trailer for Tyler Titsworth <titswortht@gmail.com>.
   tools:
     - mcp:
         server:
@@ -38,7 +38,7 @@ spec:
   description: Admin assistant using kagent-default harness with in-cluster Qwen4
   modelConfig:
     name: qwen4-35b-a3b
-  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations. Use your sandbox tools to execute code. Create a Sandbox from the python template in the kagent namespace, write files under /data/workspace, run processes, read their outputs, and delete the Sandbox when done.
+  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations. Use your sandbox tools to execute code. Create a Sandbox from the python template in the kagent namespace, write files under /data/workspace, run processes, read their outputs, and delete the Sandbox when done. When you commit through GitHub tools, end each commit message with a blank line followed by a Signed-off-by trailer for Tyler Titsworth <titswortht@gmail.com>.
   tools:
     - mcp:
         server:

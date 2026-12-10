@@ -186,6 +186,7 @@ spec:
       app.kubernetes.io/name: argocd-metrics
   endpoints:
   - port: metrics
+
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -243,7 +244,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/name: dex
+      app.kubernetes.io/name: argocd-dex-server
   endpoints:
     - port: metrics
 ---

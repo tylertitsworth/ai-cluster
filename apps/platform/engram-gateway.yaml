@@ -16,7 +16,7 @@ spec:
   sources:
     - repoURL: https://github.com/tylertitsworth/ai-cluster.git
       targetRevision: main
-      path: apps/platform/engram-gateway
+      path: charts/engram-gateway
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

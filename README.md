@@ -319,7 +319,7 @@ Halogen is the cluster's LLM inference engine. It replaced the ollama, vLLM, and
 - a prompt cache plus a 64 GiB disk cache so repeated agent prompts are cheap to re-serve
 - vision capabilities
 
-The model is Halogen's Qwen4-35B-A3B ht4 checkpoint (`halogen-qwen4-35b-a3b`, 18.4 GB), downloaded on first start alongside its 20.5 GB n-gram lookup table, trained draft head, and vision tower. The old 27B checkpoint ran a LoRA adapter on top of the base model (about 2.5% of throughput for more concise output); there is no Qwen4 adapter.
+The model is the ThinkingCap-Heretic Qwen4-35B-A3B ht4 checkpoint (`halogen-qwen4-35b-a3b`, 18.4 GB, from `johnlockejrr/ThinkingCap-Qwen4-35B-A3B-Heretic-ht4-HGN`), downloaded on first start alongside its 20.5 GB n-gram lookup table, trained draft head, and vision tower into a `thinkingcap-heretic/` subdirectory of the PVC; peonist's stock pack stays beside it for rollback. The old 27B checkpoint ran a LoRA adapter on top of the base model (about 2.5% of throughput for more concise output); there is no Qwen4 adapter.
 
 llama.cpp is parked now: its Deployment is scaled to zero so the single GPU can serve Qwen4 through Halogen, and its GGUF stays on the PVC for rollback.
 

@@ -11,6 +11,7 @@ import (
 var _ dpm.PluginInterface = &Plugin{}
 
 type Plugin struct {
+	pluginapi.UnimplementedDevicePluginServer
 }
 
 func (p *Plugin) GetDevicePluginOptions(ctx context.Context, e *pluginapi.Empty) (*pluginapi.DevicePluginOptions, error) {
@@ -46,7 +47,7 @@ func (p *Plugin) Allocate(ctx context.Context, r *pluginapi.AllocateRequest) (*p
 	for _, req := range r.ContainerRequests {
 		car := pluginapi.ContainerAllocateResponse{}
 
-		for _, id := range req.DevicesIDs {
+		for _, id := range req.DevicesIds {
 			glog.Infof("Allocating device ID: %s", id)
 
 			dev := &pluginapi.DeviceSpec{

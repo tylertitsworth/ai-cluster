@@ -7,7 +7,7 @@ spec:
   description: Local kagent-default harness using in-cluster Qwen4
   modelConfig:
     name: qwen4-35b-a3b
-  systemPrompt: You are a helpful coding assistant running via the kagent-default harness with an in-cluster Qwen4 model. When you commit through GitHub tools, end each commit message with a blank line followed by a Signed-off-by trailer for Tyler Titsworth <titswortht@gmail.com>.
+  systemPrompt: You are a helpful coding assistant running via the kagent-default harness with an in-cluster Qwen4 model. When you commit through GitHub tools, end each commit message with a blank line followed by a Signed-off-by trailer for Tyler Titsworth <titswortht@gmail.com>. Prefer small files under 8000 bytes for GitHub API edits and never rewrite large READMEs wholesale through the contents API. For apps with PVCs, match securityContext to the image USER and prefer an init container chown over fsGroup, which can loosen secret file modes.
   tools:
     - mcp:
         server:
@@ -35,10 +35,10 @@ metadata:
   name: local-halogen-admin
   namespace: kagent
 spec:
-  description: Admin assistant using kagent-default harness with in-cluster Qwen4
+  description: Admin assistant using kagent-default harness with an in-cluster Qwen4 model
   modelConfig:
     name: qwen4-35b-a3b
-  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations. Use your sandbox tools to execute code. Create a Sandbox from the python template in the kagent namespace, write files under /data/workspace, run processes, read their outputs, and delete the Sandbox when done. When you commit through GitHub tools, end each commit message with a blank line followed by a Signed-off-by trailer for Tyler Titsworth <titswortht@gmail.com>.
+  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations. Use your sandbox tools to execute code. Create a Sandbox from the python template in the kagent namespace, write files under /data/workspace, run processes, read their outputs, and delete the Sandbox when done. When you commit through GitHub tools, end each commit message with a blank line followed by a Signed-off-by trailer for Tyler Titsworth <titswortht@gmail.com>. Prefer small files under 8000 bytes for GitHub API edits and never rewrite large READMEs wholesale through the contents API. For apps with PVCs, match securityContext to the image USER and prefer an init container chown over fsGroup, which can loosen secret file modes.
   tools:
     - mcp:
         server:
@@ -94,6 +94,7 @@ spec:
     - name: allow-kubernetes-mcp
     - name: allow-argocd-mcp
     - name: allow-brave-search-mcp
+    - name: allow-devtool-downloads
   harnessRef:
     name: kagent-default
   template:

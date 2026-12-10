@@ -1,4 +1,4 @@
-# Halogen inference server — Qwen4-35B-A3B on framework-desktop.
+# Halogen inference server — ThinkingCap-Qwen4-35B-A3B-Heretic on framework-desktop.
 # HALOGEN_DOWNLOAD fetches the checkpoint, n-gram table, draft head, vision
 # tower and tokenizer onto the ollama-data PVC on first start.
 app-template:
@@ -196,10 +196,13 @@ app-template:
 config:
   # Halogen 0.22.x serves Qwen4-35B-A3B natively; the engine is picked from
   # the checkpoint file, and the n-gram table/draft head sit beside it.
+  # Weights: ThinkingCap finetune + Heretic abliteration, same HT4/pk16
+  # layout as peonist's stock pack. The stock pack stays at /root/.ollama/
+  # for rollback — flip CHECKPOINT/TOKENIZER/DOWNLOAD back to revert.
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/qwen4-35b-a3b-ht4.hgn
+    value: /root/.ollama/thinkingcap-heretic/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD
-    value: peonist-ai/halogen-qwen4-35b-a3b-ht4
+    value: johnlockejrr/ThinkingCap-Qwen4-35B-A3B-Heretic-ht4-HGN
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT
@@ -217,9 +220,9 @@ config:
     value: low
   - key: HALOGEN_MAX_THINKING_TOKENS
     value: "8192"
-  # HALOGEN_DOWNLOAD writes tokenizer/ beside the head in blobs/, not /models/tokenizer.
+  # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
   - key: HALOGEN_TOKENIZER
-    value: /root/.ollama/models/blobs/tokenizer
+    value: /root/.ollama/thinkingcap-heretic/tokenizer
   # Vision tower file sits beside the checkpoint; the flag enables images.
   - key: HALOGEN_VISION_TOWER
     value: "1"
@@ -240,7 +243,7 @@ config:
     value: "2"
   - key: HALOGEN_CACHE_DIR
     value: /root/.ollama/halogen-cache
-  # 64 GiB cache on the expanded 150 GiB ollama-data PVC (stale build subtrees pruned at start).
+  # 64 GiB cache on the 200Gi ollama-data PVC (stale build subtrees pruned at start).
   - key: HALOGEN_CACHE_DISK_GIB
     value: 64
   - key: HALOGEN_CACHE_PRUNE_OLD

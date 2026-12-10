@@ -45,6 +45,12 @@ kagent:
         apiFormat: chatCompletions
         timeout: 7200
 
+  config:
+    sandboxes:
+      # Required for SandboxTemplate preparation (chart default is "").
+      # Digest of the ghcr.io/kagent-dev/kagent/sandbox-guest:1.0.1 index.
+      guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:16e84a2285119ce02cc6ba45ea7f68181eb1527335de85477614fb9a6b5ecf03
+
   substrateWorkerPool:
     create: true
     name: kagent-default

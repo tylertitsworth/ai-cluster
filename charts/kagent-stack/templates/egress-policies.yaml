@@ -52,3 +52,25 @@ metadata:
 spec:
   destinations:
     - origin: http://brave-search-mcp.kagent.svc.cluster.local:8080
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: allow-kagent-controller
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://kagent-controller.kagent.svc.cluster.local:8083
+---
+# Outbound access for processes inside standalone Sandboxes created from the
+# python SandboxTemplate (pip installs). Referenced by the template, not by
+# any Agent.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: allow-sandbox-pypi
+  namespace: kagent
+spec:
+  destinations:
+    - origin: https://pypi.org
+    - origin: https://files.pythonhosted.org

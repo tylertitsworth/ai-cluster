@@ -19,20 +19,23 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 RUN set -eux; \
-    arch="$TARGETARCH"; \
-    if [ "$arch" = "arm64" ]; then helm_arch="arm64"; kubectl_arch="arm64"; \
-    else helm_arch="amd64"; kubectl_arch="amd64"; fi; \
+    if [ "$TARGETARCH" = "arm64" ]; then \
+      helm_arch="arm64"; kubectl_arch="arm64"; \
+      helm_sha256="1206981b10ab2ec836a94c9b9041712baf465d58bf89841d57366d4e04c80e7d"; \
+      kubectl_sha256="7381bea99c83c264100f324c2ca6e7e13738a73b8928477ac805991440a065cd"; \
+    else \
+      helm_arch="amd64"; kubectl_arch="amd64"; \
+      helm_sha256="ceb5ab7ba9f8e973a79c23fe68b5932dbf4f943cb2de0679aaf54e68794a9ffd"; \
+      kubectl_sha256="4f6a959dcc5b702135f8354cc7109b542a2933c46b808b248a214c1f69f817ea"; \
+    fi; \
     curl -fsSL "https://get.helm.sh/helm-v${HELM_VERSION}-linux-${helm_arch}.tar.gz" -o /tmp/helm.tgz; \
-    curl -fsSL "https://get.helm.sh/helm-v${HELM_VERSION}-linux-${helm_arch}.tar.gz.sha256sum" -o /tmp/helm.sha256sum; \
+    echo "${helm_sha256}  /tmp/helm.tgz" | sha256sum -c -; \
     cd /tmp; \
-    echo "$(cat helm.sha256sum)  helm.tgz" | sha256sum -c -; \
     tar xzf helm.tgz; \
     install -m 0755 "linux-${helm_arch}/helm" /usr/local/bin/helm; \
-    rm -rf /tmp/helm.tgz /tmp/helm.sha256sum "linux-${helm_arch}"; \
+    rm -rf /tmp/helm.tgz "linux-${helm_arch}"; \
     curl -fsSL "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl" -o /usr/local/bin/kubectl; \
-    curl -fsSL "https://dl.k8s.io/release/v${KUBECTL_VERSION}/bin/linux/${kubectl_arch}/kubectl.sha256" -o /tmp/kubectl.sha256; \
-    echo "$(cat /tmp/kubectl.sha256)  /usr/local/bin/kubectl" | sha256sum -c -; \
-    chmod 0755 /usr/local/bin/kubectl; \
-    rm -f /tmp/kubectl.sha256
+    echo "${kubectl_sha256}  /usr/local/bin/kubectl" | sha256sum -c -; \
+    chmod 0755 /usr/local/bin/kubectl
 
 RUN pip install --no-cache-dir yamllint check-jsonschema

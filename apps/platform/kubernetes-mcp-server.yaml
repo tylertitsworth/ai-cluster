@@ -16,6 +16,8 @@ spec:
     path: charts/kubernetes-mcp-server
     helm:
       valuesObject:
+        image:
+          version: v0.2.0
         ingress:
           enabled: true
           className: tailscale

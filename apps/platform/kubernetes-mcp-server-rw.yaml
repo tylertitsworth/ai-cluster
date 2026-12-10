@@ -20,6 +20,8 @@ spec:
     path: charts/kubernetes-mcp-server
     helm:
       valuesObject:
+        image:
+          version: v0.2.0
         config:
           port: "8080"
           read_only: false

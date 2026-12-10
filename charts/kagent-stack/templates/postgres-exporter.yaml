@@ -27,7 +27,10 @@ spec:
             - name: DATA_SOURCE_USER
               value: kagent
             - name: DATA_SOURCE_PASS
-              value: kagent-db-password
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-postgres-app
+                  key: password
 ---
 apiVersion: v1
 kind: Service

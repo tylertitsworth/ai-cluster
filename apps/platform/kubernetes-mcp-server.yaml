@@ -1,21 +1,4 @@
 # Kubernetes MCP Server - read-only cluster access via MCP
-# Upgraded to chart/app v0.2.0. Values mapping from v0.0.66:
-#   config.read_only                -> config.read_only (unchanged key)
-#   config.cluster_provider         -> config.cluster_provider_strategy
-#   config.disable_multi_cluster    -> dropped (key does not exist in v0.2.0;
-#                                       the in-cluster single-cluster provider is
-#                                       selected by cluster_provider_strategy,
-#                                       multi-cluster came later and is off)
-#   (new) config.cluster_auth_mode: kubeconfig -> server uses its own
-#                                       ServiceAccount identity, not the MCP
-#                                       client's bearer token, so the
-#                                       read-only guarantee is actually enforced
-#   (new) config.toolsets + toolset_configs.observability/metrics -> enables
-#                                       the observability/metrics toolset
-#                                       pointed at this cluster's Prometheus
-#                                       (kube-prometheus-stack in ns grafana,
-#                                       prometheus-operated service, port 9090)
-#   rbac.*                           -> unchanged schema in v0.2.0
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

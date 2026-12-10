@@ -3,17 +3,6 @@
 # kubernetes-mcp-rbac chart/app; that app is deleted and the argocd-view
 # ClusterRole is recreated here by the upstream chart's rbac extras so the
 # rw ServiceAccount keeps them.
-# Upgraded to chart/app v0.2.0. Values mapping from v0.0.66:
-#   config.read_only                -> config.read_only (unchanged key)
-#   config.cluster_provider         -> config.cluster_provider_strategy
-#   config.disable_multi_cluster    -> dropped (key does not exist in v0.2.0;
-#                                       in-cluster single-cluster provider is
-#                                       selected by cluster_provider_strategy)
-#   (new) config.cluster_auth_mode: kubeconfig -> server uses its own
-#                                       ServiceAccount identity, matching the
-#                                       ClusterRole/edit grants
-#   rbac.*                           -> unchanged schema in v0.2.0
-# No metrics toolset here (kept minimal); no ingress.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

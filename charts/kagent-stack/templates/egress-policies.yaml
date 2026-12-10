@@ -89,6 +89,8 @@ spec:
     - origin: https://archive.ubuntu.com
     - origin: https://security.ubuntu.com
     - origin: https://deb.debian.org
+    - origin: https://github.com
+    - origin: https://api.github.com
 ---
 # In-cluster Engram Gateway memory MCP. Referenced by the local-halogen
 # and local-halogen-admin Agents.

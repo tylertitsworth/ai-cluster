@@ -23,11 +23,14 @@ spec:
   egressPolicyRefs:
     - name: allow-sandbox-pypi
 ---
-# General-purpose devtools sandbox. The base image ships no git/curl/helm/
-# kubectl; tools are bootstrapped at runtime (apt-get install git curl
-# python3 jq, plus helm/kubectl binary downloads from get.helm.sh and
-# dl.k8s.io) per docs/sandbox-environment.md. Requires the
-# allow-devtool-downloads EgressPolicy to reach those hosts.
+# General-purpose devtools sandbox. git/curl/jq/helm/kubectl/yamllint/
+# check-jsonschema are baked into this image (see
+# sandbox/devtools/Dockerfile); runtime apt bootstrap does not work
+# inside the gVisor sandbox. Previously docker.io/library/ubuntu:24.04
+# (index digest 168a88cc61...). The :latest tag must be pinned by digest
+# in a follow-up PR once the first CI build publishes the image, since
+# the image cannot exist before the build workflow has run. Requires the
+# allow-devtool-downloads EgressPolicy for public repo clones.
 apiVersion: api.kagent.dev/v1alpha3
 kind: SandboxTemplate
 metadata:
@@ -35,8 +38,7 @@ metadata:
   namespace: kagent
 spec:
   workload:
-    # docker.io/library/ubuntu:24.04 (index digest)
-    image: docker.io/library/ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+    image: ghcr.io/tylertitsworth/sandbox-devtools:latest
   env:
     - name: LANG
       value: C.UTF-8

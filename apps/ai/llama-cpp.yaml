@@ -6,8 +6,6 @@ metadata:
   namespace: argocd
   labels:
     stack: ai
-  finalizers:
-    - resources-finalizer.argoproj.io
 spec:
   project: default
   source:

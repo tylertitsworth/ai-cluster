@@ -38,7 +38,7 @@ metadata:
   namespace: kagent
 spec:
   workload:
-    image: ghcr.io/tylertitsworth/sandbox-devtools:latest
+    image: ghcr.io/tylertitsworth/sandbox-devtools@sha256:3b45f500ceebbd6f2fd3eff073d38c7e64d1aa24e5c1afc446e3cb0167cfbd6d
   env:
     - name: LANG
       value: C.UTF-8

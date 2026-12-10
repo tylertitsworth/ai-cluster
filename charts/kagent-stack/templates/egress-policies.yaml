@@ -53,15 +53,11 @@ spec:
   destinations:
     - origin: http://brave-search-mcp.kagent.svc.cluster.local:8080
 ---
-apiVersion: api.kagent.dev/v1alpha3
-kind: EgressPolicy
-metadata:
-  name: allow-kagent-controller
-  namespace: kagent
-spec:
-  destinations:
-    - origin: http://kagent-controller.kagent.svc.cluster.local:8083
----
+# No EgressPolicy for the kagent controller origin on purpose: Substrate
+# grants every actor DNS + access to kagent-controller:8083 at baseline
+# (verified live: local-halogen resolves it with no such policy), so a
+# policy here neither enables nor restricts it. Closing raw /mcp access
+# from actor shells requires controller authentication, not egress policy.
 # Outbound access for processes inside standalone Sandboxes created from the
 # python SandboxTemplate (pip installs). Referenced by the template, not by
 # any Agent.

@@ -61,7 +61,9 @@ spec:
           kind: RemoteMCPServer
           name: brave-search-mcp
     # Sandbox lifecycle/execution only (kagent-api is created by the upstream
-    # subchart). Session/checkpoint tools are deliberately not bound.
+    # subchart). Session/checkpoint tools are deliberately not bound. The
+    # controller origin needs no EgressPolicy: Substrate baseline-grants it
+    # to all actors (see egress-policies.yaml).
     - mcp:
         server:
           kind: RemoteMCPServer
@@ -92,7 +94,6 @@ spec:
     - name: allow-kubernetes-mcp
     - name: allow-argocd-mcp
     - name: allow-brave-search-mcp
-    - name: allow-kagent-controller
   harnessRef:
     name: kagent-default
   template:

@@ -203,6 +203,10 @@ app-template:
           - to:
               - ipBlock:
                   cidr: 10.42.0.0/15
+              - ipBlock:
+                  cidr: 10.0.0.0/24
+              - ipBlock:
+                  cidr: 192.168.0.0/24
           - to:
               - ipBlock:
                   cidr: 0.0.0.0/0

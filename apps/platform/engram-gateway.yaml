@@ -1,0 +1,22 @@
+# engram-gateway - cluster-hosted Engram memory served as remote MCP
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: engram-gateway
+  namespace: argocd
+  labels:
+    stack: platform
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: engram
+  sources:
+    - repoURL: https://github.com/tylertitsworth/ai-cluster.git
+      targetRevision: main
+      path: charts/engram-gateway
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

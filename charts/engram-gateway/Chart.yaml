@@ -1,0 +1,10 @@
+apiVersion: v2
+name: engram-gateway
+description: Cluster-hosted Engram memory served as a remote MCP server behind GitHub OAuth
+type: application
+version: 1.0.0
+appVersion: "ef66382"
+dependencies:
+  - name: app-template
+    version: 3.7.3
+    repository: https://bjw-s-labs.github.io/helm-charts/

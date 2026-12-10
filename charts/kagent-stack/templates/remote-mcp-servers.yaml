@@ -63,3 +63,39 @@ spec:
   terminateOnClose: true
   timeout: 30s
   url: http://brave-search-mcp.kagent.svc.cluster.local:8080/mcp
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: engram-ro
+  namespace: kagent
+spec:
+  description: Engram Gateway memory MCP server (in-cluster, read-only)
+  headersFrom:
+    - name: Authorization
+      valueFrom:
+        key: Authorization
+        name: engram-kagent-ro
+        type: Secret
+  protocol: STREAMABLE_HTTP
+  terminateOnClose: true
+  timeout: 30s
+  url: http://engram-gateway.engram.svc.cluster.local:3000/mcp
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: engram-rw
+  namespace: kagent
+spec:
+  description: Engram Gateway memory MCP server (in-cluster, read-write)
+  headersFrom:
+    - name: Authorization
+      valueFrom:
+        key: Authorization
+        name: engram-kagent-rw
+        type: Secret
+  protocol: STREAMABLE_HTTP
+  terminateOnClose: true
+  timeout: 30s
+  url: http://engram-gateway.engram.svc.cluster.local:3000/mcp

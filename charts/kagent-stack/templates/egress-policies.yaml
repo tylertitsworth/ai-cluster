@@ -89,3 +89,14 @@ spec:
     - origin: https://archive.ubuntu.com
     - origin: https://security.ubuntu.com
     - origin: https://deb.debian.org
+---
+# In-cluster Engram Gateway memory MCP. Referenced by the local-halogen
+# and local-halogen-admin Agents.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: allow-engram-gateway
+  namespace: kagent
+spec:
+  destinations:
+    - origin: http://engram-gateway.engram.svc.cluster.local:3000

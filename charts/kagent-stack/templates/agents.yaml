@@ -38,7 +38,7 @@ spec:
   description: Admin assistant using kagent-default harness with in-cluster Qwen4
   modelConfig:
     name: qwen4-35b-a3b
-  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations.
+  systemPrompt: You are a cluster administrator assistant running via the kagent-default harness with an in-cluster Qwen4 model. Use your Kubernetes, Argo CD, GitHub, Context7 and Brave web search tools to inspect cluster state, library docs and current web information before making recommendations. Use your sandbox tools to execute code. Create a Sandbox from the python template in the kagent namespace, write files under /data/workspace, run processes, read their outputs, and delete the Sandbox when done.
   tools:
     - mcp:
         server:
@@ -60,6 +60,24 @@ spec:
         server:
           kind: RemoteMCPServer
           name: brave-search-mcp
+    # Sandbox lifecycle/execution only (kagent-api is created by the upstream
+    # subchart). Session/checkpoint tools are deliberately not bound.
+    - mcp:
+        server:
+          kind: RemoteMCPServer
+          name: kagent-api
+        tools:
+          - list_sandbox_templates
+          - create_sandbox
+          - list_sandboxes
+          - get_sandbox
+          - delete_sandbox
+          - write_sandbox_file
+          - read_sandbox_file
+          - start_sandbox_process
+          - get_sandbox_process
+          - read_sandbox_outputs
+          - kill_sandbox_process
 ---
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
@@ -74,6 +92,7 @@ spec:
     - name: allow-kubernetes-mcp
     - name: allow-argocd-mcp
     - name: allow-brave-search-mcp
+    - name: allow-kagent-controller
   harnessRef:
     name: kagent-default
   template:

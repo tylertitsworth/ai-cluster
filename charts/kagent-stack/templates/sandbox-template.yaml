@@ -1,0 +1,24 @@
+# Standalone Sandbox runtime for agents (and MCP clients) to execute code
+# in. The workload image must be digest-pinned; kagent replaces the
+# entrypoint with its guest service, so process/file calls are the only way
+# in. Preparation also requires config.sandboxes.guestImage (see
+# apps/platform/values/kagent.yaml).
+apiVersion: api.kagent.dev/v1alpha3
+kind: SandboxTemplate
+metadata:
+  name: python
+  namespace: kagent
+spec:
+  workload:
+    # docker.io/library/python:3.13-slim (index digest, 2026-12-09)
+    image: docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+  env:
+    - name: LANG
+      value: C.UTF-8
+  substrate:
+    workerPoolRef:
+      name: kagent-default
+    snapshotPolicy:
+      location: s3://ate-snapshots/kagent/
+  egressPolicyRefs:
+    - name: allow-sandbox-pypi

@@ -154,6 +154,12 @@ config:
     value: low
   - key: HALOGEN_MAX_THINKING_TOKENS
     value: "8192"
+  # Presence penalty inside the think block only (since 0.22.3; Qwen-suggested
+  # 1.5 for long sessions looping in reasoning). Applies only to sampled
+  # requests that send no presence_penalty of their own; may occasionally
+  # surface non-English text in thinking.
+  - key: HALOGEN_THINK_PRESENCE_PENALTY
+    value: "1.5"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/thinkingcap-heretic/tokenizer

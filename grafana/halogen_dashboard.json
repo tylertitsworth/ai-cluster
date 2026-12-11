@@ -238,7 +238,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Engine probe failed, scrape down, cache report stale, KV pool waiting, or queue waits long. Also flags when published decode tokens stall while log-derived halogen_generated_tokens_total keeps advancing, and while the Halogen container is not ready. The log-derived counter is approximate and does not exactly match Halogen's completion counter; plotted values may be stale.",
+      "description": "Engine probe failed, scrape down, cache report stale, KV pool waiting, queue waits long, or the Halogen container is not ready.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -469,7 +469,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Published decode tokens in the selected range, falling back to log-derived progress when no tokens have been published yet. The log-derived counter is approximate and updates at ~30s granularity; zero means neither source reported tokens.",
+      "description": "Published decode tokens in the selected range. The native counter counts tokens as they are generated (since Halogen 0.23.0), including mid-request.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -521,7 +521,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(sum(increase(llamacpp:tokens_predicted_total[$__range])) > 0) or (sum(increase(halogen_generated_tokens_total[$__range])) > 0) or vector(0)",
+          "expr": "(sum(increase(llamacpp:tokens_predicted_total[$__range])) > 0) or vector(0)",
           "format": "time_series",
           "refId": "A"
         }
@@ -833,7 +833,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Published tokens per second averaged over a 5m window, with log-derived decode progress as a fallback when published decode tokens are zero. The log-derived counter comes from engine progress lines at ~30s granularity and does not exactly match Halogen's completion counter. Zero means neither source reported tokens.",
+      "description": "Published tokens per second averaged over a 5m window. The native counter counts tokens as they are generated (since Halogen 0.23.0).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -918,7 +918,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(max(increase(llamacpp:tokens_predicted_total[5m])) / 300 > 0) or (sum(increase(halogen_generated_tokens_total[5m])) / 300 > 0) or vector(0)",
+          "expr": "(max(increase(llamacpp:tokens_predicted_total[5m])) / 300 > 0) or vector(0)",
           "format": "time_series",
           "legendFormat": "decode tokens/s",
           "range": true,
@@ -1099,7 +1099,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Published decode tokens per second of published decode time over 5m, falling back to log-derived wall-clock tokens/s when published decode tokens are zero. The log-derived counter updates at ~30s granularity and does not exactly match Halogen's completion counter. Zero means neither source reported tokens.",
+      "description": "Published decode tokens per second of published decode time over 5m. The native counter counts tokens as they are generated (since Halogen 0.23.0).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1180,7 +1180,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "(max(increase(llamacpp:tokens_predicted_total[5m]) / clamp_min(increase(llamacpp:tokens_predicted_seconds_total[5m]), 1e-9)) > 0) or (sum(increase(halogen_generated_tokens_total[5m])) / 300 > 0) or vector(0)",
+          "expr": "(max(increase(llamacpp:tokens_predicted_total[5m]) / clamp_min(increase(llamacpp:tokens_predicted_seconds_total[5m]), 1e-9)) > 0) or vector(0)",
           "format": "time_series",
           "legendFormat": "decode tokens/s",
           "range": true,
@@ -5062,7 +5062,7 @@
         "hide": 2,
         "name": "halogenDegraded",
         "options": [],
-        "query": "clamp_max(((max(halogen:engine_up) == bool 0) or vector(0)) + ((min(up{job=~\"halogen.*\"}) == bool 0) or vector(0)) + ((max(halogen:cache_stats_age_seconds) > bool 30) or vector(0)) + ((max(halogen:kv_pool_waiting_for_room) > bool 0) or vector(0)) + ((max(halogen:queue_wait_longest_seconds) > bool 1) or vector(0)) + (absent(halogen:engine_up) or vector(0)) + (absent(up{job=~\"halogen.*\"}) or vector(0)) + (((increase(halogen_generated_tokens_total[5m]) > bool 0) and (increase(llamacpp:tokens_predicted_total[5m]) == bool 0)) or vector(0)) + ((max(1 - kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) > bool 0) or (absent(kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) or vector(0))), 1)",
+        "query": "clamp_max(((max(halogen:engine_up) == bool 0) or vector(0)) + ((min(up{job=~\"halogen.*\"}) == bool 0) or vector(0)) + ((max(halogen:cache_stats_age_seconds) > bool 30) or vector(0)) + ((max(halogen:kv_pool_waiting_for_room) > bool 0) or vector(0)) + ((max(halogen:queue_wait_longest_seconds) > bool 1) or vector(0)) + (absent(halogen:engine_up) or vector(0)) + (absent(up{job=~\"halogen.*\"}) or vector(0)) + ((max(1 - kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) > bool 0) or (absent(kube_pod_container_status_ready{namespace=\"ollama\",pod=~\"halogen.*\",container=\"main\"}) or vector(0))), 1)",
         "refresh": 1,
         "skipUrlSync": true,
         "type": "constant"

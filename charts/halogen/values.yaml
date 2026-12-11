@@ -154,6 +154,8 @@ config:
     value: low
   - key: HALOGEN_MAX_THINKING_TOKENS
     value: "8192"
+  - key: HALOGEN_THINK_PRESENCE_PENALTY
+    value: "1.5"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
   - key: HALOGEN_TOKENIZER
     value: /root/.ollama/thinkingcap-heretic/tokenizer

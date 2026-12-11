@@ -1,8 +1,0 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: halogen-inflight-exporter
-  namespace: {{ .Release.Namespace }}
-data:
-  inflight_exporter.py: |-
-{{ .Files.Get "files/inflight_exporter.py" | indent 4 }}

@@ -81,7 +81,7 @@ This repository is the GitOps source of truth for a home k3s cluster (Turing Pi 
 - Remote MCP servers use `STREAMABLE_HTTP` with a 30s timeout and `terminateOnClose`; GitHub auth comes from the `github-mcp-pat` Secret.
 - Separate Applications provide Kubernetes MCP read-only and read-write access in namespace `kubernetes-mcp`; the read-write one has no ingress. Do not grant it to an agent without a human decision.
 - CRD Applications (`kagent-crds`, `substrate-crds`, `substrate-atelet`, `substrate`) must sync before workloads; several use `ServerSideApply`.
-- Live-only state, not in git: the (now unused) `:terse` LoRA adapter installed on the `ollama-data` PVC, the `argocd-mcp-server` Service, and the `github-mcp-pat` Secret. A fresh cluster will not have them automatically.
+- Live-only state, not in git: the (now unused) `:terse` LoRA adapter installed on the `ollama-data` PVC, the `argocd-mcp-server` Service, the `github-mcp-pat` Secret, and the Authentik application tiles (created through the UI/ORM, incl. `halogen-dash` → https://halogen-dash.tail79a5c8.ts.net with its icon in the server's `/media/media/public`). A fresh cluster will not have them automatically.
 
 ## Stale docs and traps
 

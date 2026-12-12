@@ -1,0 +1,99 @@
+app-template:
+  controllers:
+    halogen-dashboard:
+      replicas: 1
+      strategy: Recreate
+
+      pod:
+        securityContext:
+          runAsUser: 10001
+          runAsGroup: 10001
+          fsGroup: 10001
+        nodeSelector:
+          kubernetes.io/hostname: npu01.local
+        imagePullSecrets:
+          - name: ghcr-pull
+
+      containers:
+        main:
+          image:
+            repository: ghcr.io/tylertitsworth/halogen-dashboard
+            tag: 8bb36b1
+            pullPolicy: IfNotPresent
+
+          env:
+            HALOGEN_URL: http://halogen.ollama.svc.cluster.local:8731
+            HALOGEN_DASHBOARD_LISTEN: 0.0.0.0:8790
+            HALOGEN_DASHBOARD_DB: /data/halogen-dashboard.sqlite
+            TZ: UTC
+
+          probes:
+            liveness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /healthz
+                  port: 8790
+                periodSeconds: 30
+            readiness:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /healthz
+                  port: 8790
+                periodSeconds: 10
+            startup:
+              enabled: true
+              custom: true
+              spec:
+                httpGet:
+                  path: /healthz
+                  port: 8790
+                periodSeconds: 10
+                failureThreshold: 12
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+
+  service:
+    main:
+      controller: halogen-dashboard
+      ports:
+        http:
+          port: 8790
+          protocol: TCP
+
+  ingress:
+    main:
+      enabled: true
+      className: tailscale
+      annotations:
+        tailscale.com/proxy-class: pin-npu01
+      hosts:
+        - host: halogen-dash.tail79a5c8.ts.net
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: main
+                port: http
+      tls:
+        - hosts:
+            - halogen-dash.tail79a5c8.ts.net
+
+  persistence:
+    data:
+      type: persistentVolumeClaim
+      accessMode: ReadWriteOnce
+      storageClass: longhorn
+      size: 1Gi
+      retain: true
+      globalMounts:
+        - path: /data

@@ -1,0 +1,52 @@
+name: build-halogen-dashboard-container
+
+env:
+  UPSTREAM_SHA: 8bb36b17e957966637e1fa766bb6b9d4f4d49fd6
+  SHORT_SHA: 8bb36b1
+
+on:
+  workflow_dispatch: null
+  schedule:
+    - cron: "23 6 * * 1"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-halogen-dashboard.yaml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout ai-cluster
+        uses: actions/checkout@v4
+      - name: Checkout Quat3rnion/halogen-dashboard at pinned SHA
+        uses: actions/checkout@v4
+        with:
+          repository: Quat3rnion/halogen-dashboard
+          ref: 8bb36b17e957966637e1fa766bb6b9d4f4d49fd6
+          path: halogen-dashboard
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/halogen-dashboard
+          tags: |
+            type=raw,value=${{ env.SHORT_SHA }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: halogen-dashboard
+          file: halogen-dashboard/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64,linux/arm64

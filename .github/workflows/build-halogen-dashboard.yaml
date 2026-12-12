@@ -3,6 +3,7 @@ name: build-halogen-dashboard-container
 env:
   UPSTREAM_SHA: 8bb36b17e957966637e1fa766bb6b9d4f4d49fd6
   SHORT_SHA: 8bb36b1
+  IMAGE: ghcr.io/${{ github.repository_owner }}/halogen-dashboard
 
 on:
   workflow_dispatch: null
@@ -16,7 +17,15 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
@@ -34,19 +43,33 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/metadata-action@v5
-        id: meta
-        with:
-          images: ghcr.io/${{ github.repository_owner }}/halogen-dashboard
-          tags: |
-            type=raw,value=${{ env.SHORT_SHA }}
       - uses: docker/build-push-action@v6
         with:
           context: halogen-dashboard
           file: halogen-dashboard/Dockerfile
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          platforms: linux/amd64,linux/arm64
+          tags: ${{ env.IMAGE }}:${{ env.SHORT_SHA }}-${{ matrix.arch }}
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=halogen-dashboard-${{ matrix.arch }}
+          cache-to: type=gha,scope=halogen-dashboard-${{ matrix.arch }},mode=max
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Create multi-arch manifest list on the bare tag
+        run: |
+          docker buildx imagetools create \
+            -t ${{ env.IMAGE }}:${{ env.SHORT_SHA }} \
+            ${{ env.IMAGE }}:${{ env.SHORT_SHA }}-amd64 \
+            ${{ env.IMAGE }}:${{ env.SHORT_SHA }}-arm64
+          docker buildx imagetools inspect ${{ env.IMAGE }}:${{ env.SHORT_SHA }}

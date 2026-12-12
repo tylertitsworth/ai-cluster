@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const native = globalThis.fetch;
 const foundry = () => process.env.FOUNDRY_URL || "";
 
-if ( !process.env.FOUNDRY_PASSWORD ) console.warn("FOUNDRY_PASSWORD is empty: every join will fail. Set the foundry Secret's playerPassword key.");
+if ( !process.env.FOUNDRY_PASSWORD ) console.warn("FOUNDRY_PASSWORD is empty: every join will fail. Set the foundry Secret's password key.");
 
 const playerPasswords = () => {
   try {

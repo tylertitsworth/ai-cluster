@@ -79,7 +79,9 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: foundry
-                  key: playerPassword
+                  # The vendored chart's shared world password key; "playerPassword"
+                  # never existed, so this used to come up empty.
+                  key: password
                   optional: true
             - name: FOUNDRY_ADMIN_USERNAME
               valueFrom:

@@ -3,7 +3,7 @@ name: halogen
 description: Halogen inference server (Qwen4-35B-A3B)
 type: application
 version: 0.1.0
-appVersion: "0.23.1"
+appVersion: "0.23.2"
 dependencies:
   - name: app-template
     version: 3.5.1

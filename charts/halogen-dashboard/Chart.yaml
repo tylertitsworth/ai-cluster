@@ -1,0 +1,10 @@
+apiVersion: v2
+name: halogen-dashboard
+description: Test endpoint for Quat3rnion/halogen-dashboard (collector + SQLite history + web UI)
+type: application
+version: 1.0.0
+appVersion: "8bb36b1"
+dependencies:
+  - name: app-template
+    version: 3.7.3
+    repository: https://bjw-s-labs.github.io/helm-charts/

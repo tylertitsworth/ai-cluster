@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/peonist-ai/halogen-flash-server
-            tag: "0.23.1"
+            tag: "0.23.2"
             pullPolicy: IfNotPresent
           command:
             - /bin/bash
@@ -173,11 +173,6 @@ config:
     value: "524288"
   - key: HALOGEN_MAX_TOK
     value: "32768"
-  # Deliberately 4, not upstream's 0.23 Qwen4 default of 8: slots are a latency
-  # policy (pool is the memory knob) and our 512k pool seats only ~5 long
-  # sessions. Revisit if the dashboard shows queue waits.
-  - key: HALOGEN_KV_SLOTS
-    value: "4"
   - key: HALOGEN_PROMPT_CACHE
     value: "2"
   - key: HALOGEN_CACHE_DIR

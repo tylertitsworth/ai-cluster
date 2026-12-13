@@ -1,4 +1,4 @@
-# Halogen inference server — ThinkingCap-Qwen4-35B-A3B-Heretic on framework-desktop.
+# Halogen inference server — AtomicChat-Qwen4-35B-A3B-Uncensored on framework-desktop.
 # HALOGEN_DOWNLOAD fetches the checkpoint, n-gram table, draft head, vision
 # tower and tokenizer onto the ollama-data PVC on first start.
 app-template:
@@ -130,13 +130,13 @@ app-template:
 config:
   # Halogen 0.22.x serves Qwen4-35B-A3B natively; the engine is picked from
   # the checkpoint file, and the n-gram table/draft head sit beside it.
-  # Weights: ThinkingCap finetune + Heretic abliteration, same HT4/pk16
-  # layout as peonist's stock pack. The stock pack stays at /root/.ollama/
-  # for rollback — flip CHECKPOINT/TOKENIZER/DOWNLOAD back to revert.
+  # Weights: AtomicChat uncensored finetune, same HT4/pk16 layout as
+  # peonist's stock pack. The stock and ThinkingCap-Heretic packs stay at
+  # /root/.ollama/ for rollback — flip CHECKPOINT/TOKENIZER/DOWNLOAD back.
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/thinkingcap-heretic/qwen4-35b-a3b-ht4.hgn
+    value: /root/.ollama/atomicchat/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD
-    value: johnlockejrr/ThinkingCap-Qwen4-35B-A3B-Heretic-ht4-HGN
+    value: johnlockejrr/AtomicChat-Qwen4-35B-A3B-Uncensored-ht4-HGN
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT
@@ -158,7 +158,7 @@ config:
     value: "1.5"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
   - key: HALOGEN_TOKENIZER
-    value: /root/.ollama/thinkingcap-heretic/tokenizer
+    value: /root/.ollama/atomicchat/tokenizer
   # Vision tower file sits beside the checkpoint; the flag enables images.
   - key: HALOGEN_VISION_TOWER
     value: "1"

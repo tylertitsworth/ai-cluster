@@ -1,6 +1,6 @@
 app-template:
   controllers:
-    flaresolverr:
+    trawl:
       replicas: 1
       strategy: Recreate
 
@@ -11,15 +11,14 @@ app-template:
       containers:
         main:
           image:
-            repository: ghcr.io/flaresolverr/flaresolverr
+            repository: ghcr.io/germondai/trawl
             tag: latest
             pullPolicy: Always
 
           env:
             TZ: America/Los_Angeles
             LOG_LEVEL: info
-            LOG_HTML: "false"
-            CAPTCHA_SOLVER: none
+            SESSION_CACHE_DRIVER: memory
 
           probes:
             liveness:
@@ -27,7 +26,7 @@ app-template:
               custom: true
               spec:
                 httpGet:
-                  path: /
+                  path: /health
                   port: 8191
                 initialDelaySeconds: 60
                 periodSeconds: 30
@@ -36,24 +35,30 @@ app-template:
               custom: true
               spec:
                 httpGet:
-                  path: /
+                  path: /health
                   port: 8191
                 initialDelaySeconds: 30
                 periodSeconds: 10
 
           resources:
             requests:
-              memory: 512Mi
+              memory: 1Gi
               cpu: 100m
             limits:
-              memory: 2Gi  # Browser instances need memory
+              memory: 2Gi
 
   service:
     main:
-      controller: flaresolverr
+      controller: trawl
       ports:
         http:
           port: 8191
 
-  # No ingress needed - internal service only
-  # Prowlarr connects via: http://flaresolverr.servarr.svc.cluster.local:8191
+  persistence:
+    shm:
+      enabled: true
+      type: emptyDir
+      medium: Memory
+      sizeLimit: 1Gi
+      globalMounts:
+        - path: /dev/shm

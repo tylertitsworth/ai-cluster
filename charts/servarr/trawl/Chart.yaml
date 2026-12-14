@@ -1,9 +1,9 @@
 apiVersion: v2
-name: flaresolverr
-description: Proxy server to bypass Cloudflare protection for Prowlarr
+name: trawl
+description: Self-hosted scraping engine with FlareSolverr-compatible /v1 API for Prowlarr
 type: application
-version: 1.0.0
-appVersion: 3.3.21
+version: 2.0.0
+appVersion: 2.0.0
 dependencies:
   - name: app-template
     version: 3.5.1

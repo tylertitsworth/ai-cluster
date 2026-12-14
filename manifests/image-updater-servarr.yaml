@@ -45,15 +45,15 @@ spec:
             helm:
               name: app-template.controllers.maintainerr.containers.main.image.repository
               tag: app-template.controllers.maintainerr.containers.main.image.tag
-    - namePattern: flaresolverr
+    - namePattern: trawl
       images:
-        - alias: flaresolverr
-          imageName: ghcr.io/flaresolverr/flaresolverr:latest
+        - alias: trawl
+          imageName: ghcr.io/germondai/trawl:latest
           commonUpdateSettings: {updateStrategy: digest, forceUpdate: false}
           manifestTargets:
             helm:
-              name: app-template.controllers.flaresolverr.containers.main.image.repository
-              tag: app-template.controllers.flaresolverr.containers.main.image.tag
+              name: app-template.controllers.trawl.containers.main.image.repository
+              tag: app-template.controllers.trawl.containers.main.image.tag
     - namePattern: overseerr
       images:
         - alias: overseerr

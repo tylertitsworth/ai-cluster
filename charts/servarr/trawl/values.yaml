@@ -28,7 +28,7 @@ app-template:
                 httpGet:
                   path: /health
                   port: 8191
-                initialDelaySeconds: 60
+                initialDelaySeconds: 90
                 periodSeconds: 30
             readiness:
               enabled: true

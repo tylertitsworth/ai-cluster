@@ -92,6 +92,7 @@ This repository is the GitOps source of truth for a home k3s cluster (Turing Pi 
 - Argo CD ImageUpdater CRs write digest changes back for garden-map, servarr and platform apps; check the updater before hand-editing those image tags.
 - `charts/vllm/values.yaml` notes that ConfigMap key order must match the live object to avoid sync churn. The Jetson exporter image only rebuilds when its Dockerfile, `exporter.py`, or `requirements.txt` changes — changes to its helper scripts do not trigger a build.
 - Dashboard JSON is imported into Grafana; editing a file here does not change the live dashboard until a human re-imports it.
+- Trawl (`charts/servarr/trawl`) replaced FlareSolverr in December 2026 — chart, Application, controller and ImageUpdater entry all renamed in place. Prowlarr's FlareSolverr proxy URL (`http://trawl.servarr.svc.cluster.local:8191`) is live-only state edited in Prowlarr's UI (Settings → Indexers), never in git. No persistence today: `/data` (Trawl's metrics DB) is ephemeral until someone flips observability or MITM; add it then.
 
 ## Definition of done
 

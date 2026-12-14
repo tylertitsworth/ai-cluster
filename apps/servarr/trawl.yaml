@@ -1,8 +1,8 @@
-# Flaresolverr - Cloudflare bypass proxy for Prowlarr
+# TRAWL - Cloudflare-bypass scraping engine (FlareSolverr-compatible) for Prowlarr
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: flaresolverr
+  name: trawl
   namespace: argocd
   labels:
     stack: servarr
@@ -13,7 +13,7 @@ spec:
   source:
     repoURL: https://github.com/tylertitsworth/ai-cluster.git
     targetRevision: main
-    path: charts/servarr/flaresolverr
+    path: charts/servarr/trawl
   destination:
     server: https://kubernetes.default.svc
     namespace: servarr

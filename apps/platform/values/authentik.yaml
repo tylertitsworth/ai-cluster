@@ -237,6 +237,31 @@ additionalObjects:
       tls:
         - hosts:
             - pihole-ui
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: trawl-authentik
+      namespace: authentik
+      labels:
+        stack: servarr
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+    spec:
+      ingressClassName: tailscale
+      rules:
+        - host: trawl
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: authentik-server
+                    port:
+                      number: 80
+      tls:
+        - hosts:
+            - trawl
 
 # Mount the pre-created Secrets into both the server and worker pods.
 global:

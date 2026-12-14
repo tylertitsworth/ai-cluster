@@ -283,11 +283,6 @@ global:
       readOnly: true
 
 server:
-  # Single replica holding the RWO authentik-media PVC. The chart default
-  # RollingUpdate 25%/25% surges a second pod onto another control-plane node
-  # while the volume stays attached to this one -> FailedAttachVolume wedge on
-  # every restart (hit 2026-12-13 after a rollout restart). Recreate stops the
-  # old pod first. The worker mounts no PVC and keeps the default.
   deploymentStrategy:
     type: Recreate
   # fsGroup makes kubelet chown the Longhorn volume to the image's gid; without

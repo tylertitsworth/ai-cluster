@@ -20,6 +20,12 @@ app-template:
             LOG_LEVEL: info
             SESSION_CACHE_DRIVER: memory
             METRICS_DASHBOARD_ENABLED: "true"
+            FLARESOLVERR_COOKIE_FALLBACK: "true"
+            RESIDENTIAL_PROXY_URL:
+              valueFrom:
+                secretKeyRef:
+                  name: trawl-residential-proxy
+                  key: url
 
           probes:
             liveness:

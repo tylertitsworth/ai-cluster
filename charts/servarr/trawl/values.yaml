@@ -19,6 +19,7 @@ app-template:
             TZ: America/Los_Angeles
             LOG_LEVEL: info
             SESSION_CACHE_DRIVER: memory
+            METRICS_DASHBOARD_ENABLED: "true"
 
           probes:
             liveness:
@@ -42,10 +43,10 @@ app-template:
 
           resources:
             requests:
-              memory: 1Gi
+              memory: 2Gi
               cpu: 100m
             limits:
-              memory: 2Gi
+              memory: 4Gi
 
   service:
     main:
@@ -54,7 +55,31 @@ app-template:
         http:
           port: 8191
 
+  ingress:
+    main:
+      enabled: false
+      className: tailscale
+      hosts:
+        - host: trawl
+          paths:
+            - path: /
+              pathType: Prefix
+              service:
+                identifier: main
+                port: http
+      annotations:
+        tailscale.com/proxy-class: "pin-framework-13-laptop"
+      tls:
+        - hosts:
+            - trawl
+
   persistence:
+    metrics:
+      enabled: true
+      type: emptyDir
+      globalMounts:
+        - path: /data/metrics
+
     shm:
       enabled: true
       type: emptyDir

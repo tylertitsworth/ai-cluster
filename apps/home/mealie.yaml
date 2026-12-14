@@ -34,7 +34,7 @@ spec:
         - name: ingress.enabled
           value: "true"
         - name: ingress.hosts[0].host
-          value: mealie.tail79a5c8.ts.net
+          value: mealie
   ignoreDifferences:
     - group: ""
       kind: PersistentVolumeClaim

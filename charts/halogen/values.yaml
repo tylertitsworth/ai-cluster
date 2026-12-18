@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/peonist-ai/halogen-flash-server
-            tag: "0.23.5"
+            tag: "0.23.7"
             pullPolicy: IfNotPresent
           command:
             - /bin/bash
@@ -133,6 +133,11 @@ config:
   # Weights: AtomicChat uncensored finetune, same HT4/pk16 layout as
   # peonist's stock pack. The stock and ThinkingCap-Heretic packs stay at
   # /root/.ollama/ for rollback — flip CHECKPOINT/TOKENIZER/DOWNLOAD back.
+  # Since 0.23.6 a block drafter (qwen4-35b-a3b-dflash2-mixed.hgn, 305 MB)
+  # speeds up Qwen4 drafting when it sits beside the checkpoint. The johnlockejrr
+  # repo does not carry it, so it does not auto-fetch here: copy it from
+  # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. Without it Qwen4 drafts as
+  # in 0.23.5 (HALOGEN_DF2_FILE=none opts out).
   - key: HALOGEN_CHECKPOINT
     value: /root/.ollama/atomicchat/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD

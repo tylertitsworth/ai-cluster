@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/peonist-ai/halogen-flash-server
-            tag: "0.23.7"
+            tag: "0.23.9"
             pullPolicy: IfNotPresent
           command:
             - /bin/bash
@@ -137,7 +137,8 @@ config:
   # speeds up Qwen4 drafting when it sits beside the checkpoint. The johnlockejrr
   # repo does not carry it, so it does not auto-fetch here: copy it from
   # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. Without it Qwen4 drafts as
-  # in 0.23.5 (HALOGEN_DF2_FILE=none opts out).
+  # in 0.23.5 (HALOGEN_DF2_FILE=none opts out). 0.23.9 retunes the drafter
+  # (HALOGEN_DF2_* defaults are upstream's now; HALOGEN_DF2_SHORTLIST=auto).
   - key: HALOGEN_CHECKPOINT
     value: /root/.ollama/atomicchat/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD

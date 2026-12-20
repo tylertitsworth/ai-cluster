@@ -12,7 +12,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/peonist-ai/halogen-flash-server
-            tag: "0.23.9"
+            tag: "0.23.10"
             pullPolicy: IfNotPresent
           command:
             - /bin/bash
@@ -139,6 +139,8 @@ config:
   # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. Without it Qwen4 drafts as
   # in 0.23.5 (HALOGEN_DF2_FILE=none opts out). 0.23.9 retunes the drafter
   # (HALOGEN_DF2_* defaults are upstream's now; HALOGEN_DF2_SHORTLIST=auto).
+  # 0.23.10 raises the union-v2 prefill default (HALOGEN_ATTN_QS_UNION_V2
+  # 1 -> 5) and auto-tunes HALOGEN_DF2_SKIP_MTP_PREFILL*; both apply unpinned.
   - key: HALOGEN_CHECKPOINT
     value: /root/.ollama/atomicchat/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD

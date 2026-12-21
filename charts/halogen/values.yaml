@@ -128,19 +128,18 @@ app-template:
 # Published defaults kept 1:1: CTX, prompt cache, slots.
 # Forced deviations for the 64 GB box: KV pool and host reserve.
 config:
-  # Halogen 0.22.x serves Qwen4-35B-A3B natively; the engine is picked from
+  # Halogen serves Qwen4-35B-A3B natively; the engine is picked from
   # the checkpoint file, and the n-gram table/draft head sit beside it.
   # Weights: AtomicChat uncensored finetune, same HT4/pk16 layout as
   # peonist's stock pack. The stock and ThinkingCap-Heretic packs stay at
   # /root/.ollama/ for rollback — flip CHECKPOINT/TOKENIZER/DOWNLOAD back.
-  # Since 0.23.6 a block drafter (qwen4-35b-a3b-dflash2-mixed.hgn, 305 MB)
-  # speeds up Qwen4 drafting when it sits beside the checkpoint. The johnlockejrr
+  # A block drafter (qwen4-35b-a3b-dflash2-mixed.hgn, 305 MB) speeds up
+  # Qwen4 drafting when it sits beside the checkpoint. The johnlockejrr
   # repo does not carry it, so it does not auto-fetch here: copy it from
-  # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. Without it Qwen4 drafts as
-  # in 0.23.5 (HALOGEN_DF2_FILE=none opts out). 0.23.9 retunes the drafter
-  # (HALOGEN_DF2_* defaults are upstream's now; HALOGEN_DF2_SHORTLIST=auto).
-  # 0.23.10 raises the union-v2 prefill default (HALOGEN_ATTN_QS_UNION_V2
-  # 1 -> 5) and auto-tunes HALOGEN_DF2_SKIP_MTP_PREFILL*; both apply unpinned.
+  # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. Without it Qwen4
+  # drafts without the block drafter (HALOGEN_DF2_FILE=none opts out).
+  # Tuning knobs (HALOGEN_DF2_*, HALOGEN_DF2_SKIP_MTP_PREFILL*,
+  # HALOGEN_ATTN_QS_UNION_V2) track upstream defaults; leave them unpinned.
   - key: HALOGEN_CHECKPOINT
     value: /root/.ollama/atomicchat/qwen4-35b-a3b-ht4.hgn
   - key: HALOGEN_DOWNLOAD

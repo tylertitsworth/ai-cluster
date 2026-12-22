@@ -136,8 +136,8 @@ config:
   # A block drafter (qwen4-35b-a3b-dflash2-mixed.hgn, 305 MB) speeds up
   # Qwen4 drafting when it sits beside the checkpoint. The johnlockejrr
   # repo does not carry it, so it does not auto-fetch here: copy it from
-  # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. Since 0.23.13 the
-  # draft head drafts alone unless HALOGEN_DRAFTER=block picks the block
+  # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. The draft head drafts
+  # alone unless HALOGEN_DRAFTER=block picks the block
   # drafter (HALOGEN_DRAFTER=mtp restores MTP v2). Tuning knobs
   # (HALOGEN_DF2_*, HALOGEN_ATTN_QS_UNION_V2) track upstream defaults;
   # leave them unpinned.

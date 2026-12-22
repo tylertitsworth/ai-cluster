@@ -469,7 +469,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Published decode tokens in the selected range. The native counter counts tokens as they are generated (since Halogen 0.23.0), including mid-request.",
+      "description": "Published decode tokens in the selected range. The native counter counts tokens as they are generated, including mid-request.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -833,7 +833,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Published tokens per second averaged over a 5m window. The native counter counts tokens as they are generated (since Halogen 0.23.0).",
+      "description": "Published tokens per second averaged over a 5m window. The native counter counts tokens as they are generated.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1099,7 +1099,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Published decode tokens per second of published decode time over 5m. The native counter counts tokens as they are generated (since Halogen 0.23.0).",
+      "description": "Published decode tokens per second of published decode time over 5m. The native counter counts tokens as they are generated.",
       "fieldConfig": {
         "defaults": {
           "color": {

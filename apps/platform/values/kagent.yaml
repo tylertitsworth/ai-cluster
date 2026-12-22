@@ -52,7 +52,7 @@ kagent:
       guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:fd736fb766ca9f3cd13084353743fb49050881e464fe3f80aa715fdab6a6a769
     sessions:
       automaticRecovery: true
-      # incrementalArtifactSaves: true
+      incrementalArtifactSaves: true
 
   substrateWorkerPool:
     create: true

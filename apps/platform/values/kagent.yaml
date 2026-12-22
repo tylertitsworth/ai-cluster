@@ -51,11 +51,7 @@ kagent:
       # Digest of the ghcr.io/kagent-dev/kagent/sandbox-guest:1.1.0 index.
       guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:fd736fb766ca9f3cd13084353743fb49050881e464fe3f80aa715fdab6a6a769
     sessions:
-      # New in 1.1.0: recover crashed/wedged runtimes (the joint_commit 502
-      # class). Sweep interval stays at the 60s default.
       automaticRecovery: true
-      # TODO: uncomment after the post-merge kagent sync — upstream guardrail:
-      # enable only once every controller replica runs 1.1.0.
       # incrementalArtifactSaves: true
 
   substrateWorkerPool:
@@ -72,19 +68,15 @@ kagent:
     enabled: true
     snapshotLocation: s3://ate-snapshots/kagent/
     kagent:
-      # Re-enabled for 1.1.0: examples.platformAgent requires it.
       enabled: true
     codex:
       enabled: true
     claude:
       enabled: true
 
-  # New in 1.1.0: platform-agent (specialist subagents) plus built-in
-  # skills offered in the UI. Needs kagent-tools + harnesses.kagent.
   examples:
     enabled: true
 
-  # The Prometheus URL also offers the prometheus-observability skill in the UI.
   kagent-tools:
     tools:
       prometheus:

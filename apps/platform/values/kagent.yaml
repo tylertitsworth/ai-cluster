@@ -1,4 +1,4 @@
-# kagent-stack chart values (kagent subchart 1.0.1)
+# kagent-stack chart values (kagent subchart 1.1.0)
 global:
   imagePullSecrets:
     - name: ghcr-pull
@@ -11,7 +11,7 @@ kagent:
         key: ownerConnectionString
       readWriteConnectionStringSecretRef:
         name: kagent-postgres-readwrite
-        key: readWriteConnectionString
+        key: ownerConnectionString
       clientCertificate:
         enabled: false
 
@@ -48,14 +48,21 @@ kagent:
   config:
     sandboxes:
       # Required for SandboxTemplate preparation (chart default is "").
-      # Digest of the ghcr.io/kagent-dev/kagent/sandbox-guest:1.0.1 index.
-      guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:16e84a2285119ce02cc6ba45ea7f68181eb1527335de85477614fb9a6b5ecf03
+      # Digest of the ghcr.io/kagent-dev/kagent/sandbox-guest:1.1.0 index.
+      guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:fd736fb766ca9f3cd13084353743fb49050881e464fe3f80aa715fdab6a6a769
+    sessions:
+      # New in 1.1.0: recover crashed/wedged runtimes (the joint_commit 502
+      # class). Sweep interval stays at the 60s default.
+      automaticRecovery: true
+      # TODO: uncomment after the post-merge kagent sync — upstream guardrail:
+      # enable only once every controller replica runs 1.1.0.
+      # incrementalArtifactSaves: true
 
   substrateWorkerPool:
     create: true
     name: kagent-default
     replicas: 1
-    workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
+    workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0
     sandboxClass: gvisor
     template:
       nodeSelector:
@@ -65,8 +72,20 @@ kagent:
     enabled: true
     snapshotLocation: s3://ate-snapshots/kagent/
     kagent:
-      enabled: false
+      # Re-enabled for 1.1.0: examples.platformAgent requires it.
+      enabled: true
     codex:
       enabled: true
     claude:
       enabled: true
+
+  # New in 1.1.0: platform-agent (specialist subagents) plus built-in
+  # skills offered in the UI. Needs kagent-tools + harnesses.kagent.
+  examples:
+    enabled: true
+
+  # The Prometheus URL also offers the prometheus-observability skill in the UI.
+  kagent-tools:
+    tools:
+      prometheus:
+        url: http://monitoring-kube-prometheus-prometheus.grafana.svc.cluster.local:9090

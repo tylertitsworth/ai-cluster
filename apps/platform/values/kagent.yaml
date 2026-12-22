@@ -1,4 +1,4 @@
-# kagent-stack chart values (kagent subchart 1.0.1)
+# kagent-stack chart values (kagent subchart 1.1.0)
 global:
   imagePullSecrets:
     - name: ghcr-pull
@@ -48,14 +48,17 @@ kagent:
   config:
     sandboxes:
       # Required for SandboxTemplate preparation (chart default is "").
-      # Digest of the ghcr.io/kagent-dev/kagent/sandbox-guest:1.0.1 index.
-      guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:16e84a2285119ce02cc6ba45ea7f68181eb1527335de85477614fb9a6b5ecf03
+      # Digest of the ghcr.io/kagent-dev/kagent/sandbox-guest:1.1.0 index.
+      guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:fd736fb766ca9f3cd13084353743fb49050881e464fe3f80aa715fdab6a6a769
+    sessions:
+      automaticRecovery: true
+      # incrementalArtifactSaves: true
 
   substrateWorkerPool:
     create: true
     name: kagent-default
     replicas: 1
-    workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
+    workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0
     sandboxClass: gvisor
     template:
       nodeSelector:
@@ -65,8 +68,16 @@ kagent:
     enabled: true
     snapshotLocation: s3://ate-snapshots/kagent/
     kagent:
-      enabled: false
+      enabled: true
     codex:
       enabled: true
     claude:
       enabled: true
+
+  examples:
+    enabled: true
+
+  kagent-tools:
+    tools:
+      prometheus:
+        url: http://monitoring-kube-prometheus-prometheus.grafana.svc.cluster.local:9090

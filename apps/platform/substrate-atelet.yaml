@@ -16,7 +16,7 @@ spec:
   source:
     repoURL: oci://ghcr.io/kagent-dev/substrate/helm/substrate-atelet
     chart: substrate-atelet
-    targetRevision: 1.0.0
+    targetRevision: 1.1.0
     helm:
       valuesObject:
         global:

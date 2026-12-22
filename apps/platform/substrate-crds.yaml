@@ -16,7 +16,7 @@ spec:
   sources:
     - repoURL: oci://ghcr.io/kagent-dev/substrate/helm/substrate-crds
       chart: substrate-crds
-      targetRevision: 1.0.0
+      targetRevision: 1.1.0
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

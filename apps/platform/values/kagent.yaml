@@ -11,7 +11,7 @@ kagent:
         key: ownerConnectionString
       readWriteConnectionStringSecretRef:
         name: kagent-postgres-readwrite
-        key: ownerConnectionString
+        key: readWriteConnectionString
       clientCertificate:
         enabled: false
 

@@ -16,7 +16,7 @@ spec:
   sources:
     - repoURL: oci://ghcr.io/kagent-dev/kagent/helm/kagent-crds
       chart: kagent-crds
-      targetRevision: 1.0.1
+      targetRevision: 1.1.0
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

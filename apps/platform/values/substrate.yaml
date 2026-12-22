@@ -1,4 +1,4 @@
-# Substrate chart values (1.0.0)
+# Substrate chart values (1.1.0)
 
 global:
   imagePullSecrets:
@@ -42,4 +42,3 @@ ateApi:
 # Atelet managed by separate substrate-atelet application
 atelet:
   enabled: false
-

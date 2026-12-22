@@ -23,7 +23,7 @@ spec:
   sources:
     - repoURL: oci://ghcr.io/kagent-dev/substrate/helm/substrate
       chart: substrate
-      targetRevision: 1.0.0
+      targetRevision: 1.1.0
       helm:
         valueFiles:
           - $values/apps/platform/values/substrate.yaml

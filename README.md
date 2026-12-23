@@ -319,7 +319,7 @@ Halogen is the cluster's LLM inference engine. It replaced the ollama, vLLM, and
 - a prompt cache plus a 64 GiB disk cache so repeated agent prompts are cheap to re-serve
 - vision capabilities
 
-The model is the AtomicChat Uncensored Qwen4-35B-A3B ht4 checkpoint (`halogen-qwen4-35b-a3b`, 18.4 GB, from `johnlockejrr/AtomicChat-Qwen4-35B-A3B-Uncensored-ht4-HGN`), downloaded on first start alongside its 20.5 GB n-gram lookup table, draft head, and vision tower into an `atomicchat/` subdirectory of the PVC; peonist's stock pack and the former ThinkingCap-Heretic pack stay beside it for rollback. The old 27B checkpoint ran a LoRA adapter on top of the base model (about 2.5% of throughput for more concise output); there is no Qwen4 adapter.
+The model is the native Qwen4-35B-A3B ht5 checkpoint (`halogen-qwen4-35b-a3b`, 23.4 GB, from `peonist-ai/halogen-qwen4-35b-a3b-ht5`), downloaded on first start alongside its n-gram lookup table, trained drafter, and vision tower into a `qwen4/` subdirectory of the PVC; the AtomicChat Uncensored ht4 finetune it replaced stays beside it in `atomicchat/` for rollback, and the served model id is unchanged. The old 27B checkpoint ran a LoRA adapter on top of the base model (about 2.5% of throughput for more concise output); there is no Qwen4 adapter.
 
 llama.cpp is parked now: its Deployment is scaled to zero so the single GPU can serve Qwen4 through Halogen, and its GGUF stays on the PVC for rollback.
 

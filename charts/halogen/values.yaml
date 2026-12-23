@@ -1,6 +1,6 @@
-# Halogen inference server — AtomicChat-Qwen4-35B-A3B-Uncensored on framework-desktop.
-# HALOGEN_DOWNLOAD fetches the checkpoint, n-gram table, draft head, vision
-# tower and tokenizer onto the ollama-data PVC on first start.
+# Halogen inference server — native Qwen4-35B-A3B ht5 on framework-desktop.
+# HALOGEN_DOWNLOAD fetches the checkpoint, n-gram table, drafter, vision tower
+# and tokenizer onto the ollama-data PVC into a fresh dir on first start.
 app-template:
   controllers:
     halogen:
@@ -129,22 +129,20 @@ app-template:
 # Forced deviations for the 64 GB box: KV pool and host reserve.
 config:
   # Halogen serves Qwen4-35B-A3B natively; the engine is picked from
-  # the checkpoint file, and the n-gram table/draft head sit beside it.
-  # Weights: AtomicChat uncensored finetune, same HT4/pk16 layout as
-  # peonist's stock pack. The stock and ThinkingCap-Heretic packs stay at
-  # /root/.ollama/ for rollback — flip CHECKPOINT/TOKENIZER/DOWNLOAD back.
-  # A block drafter (qwen4-35b-a3b-dflash2-mixed.hgn, 305 MB) speeds up
-  # Qwen4 drafting when it sits beside the checkpoint. The johnlockejrr
-  # repo does not carry it, so it does not auto-fetch here: copy it from
-  # peonist-ai/halogen-qwen4-35b-a3b-ht4 to enable. The draft head drafts
-  # alone unless HALOGEN_DRAFTER=block picks the block
-  # drafter (HALOGEN_DRAFTER=mtp restores MTP v2). Tuning knobs
+  # the checkpoint file, and the n-gram table, drafter and vision tower
+  # sit beside it. Served weights: peonist's stock ht5 pack (21.8 GiB),
+  # which ships its own trained block drafter (qwen4-35b-a3b-dflash2-ht5-
+  # mixed.hgn); 5-bit checkpoints draft through it by default, while
+  # HALOGEN_DRAFTER=mtp restores the draft head. Until 2026-12-23 the
+  # served pack was the johnlockejrr AtomicChat ht4 finetune at
+  # /root/.ollama/atomicchat/; both dirs stay for rollback — flip
+  # CHECKPOINT/TOKENIZER/DOWNLOAD back to revert. Tuning knobs
   # (HALOGEN_DF2_*, HALOGEN_ATTN_QS_UNION_V2) track upstream defaults;
   # leave them unpinned.
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/atomicchat/qwen4-35b-a3b-ht4.hgn
+    value: /root/.ollama/qwen4/qwen4-35b-a3b-ht5.hgn
   - key: HALOGEN_DOWNLOAD
-    value: johnlockejrr/AtomicChat-Qwen4-35B-A3B-Uncensored-ht4-HGN
+    value: peonist-ai/halogen-qwen4-35b-a3b-ht5
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT
@@ -166,7 +164,7 @@ config:
     value: "1.5"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
   - key: HALOGEN_TOKENIZER
-    value: /root/.ollama/atomicchat/tokenizer
+    value: /root/.ollama/qwen4/tokenizer
   # Vision tower file sits beside the checkpoint; the flag enables images.
   - key: HALOGEN_VISION_TOWER
     value: "1"

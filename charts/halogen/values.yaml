@@ -130,19 +130,18 @@ app-template:
 config:
   # Halogen serves Qwen4-35B-A3B natively; the engine is picked from
   # the checkpoint file, and the n-gram table, drafter and vision tower
-  # sit beside it. Served weights: peonist's stock ht5 pack (21.8 GiB),
-  # which ships its own trained block drafter (qwen4-35b-a3b-dflash2-ht5-
-  # mixed.hgn); 5-bit checkpoints draft through it by default, while
-  # HALOGEN_DRAFTER=mtp restores the draft head. Until 2026-12-23 the
-  # served pack was the johnlockejrr AtomicChat ht4 finetune at
-  # /root/.ollama/atomicchat/; both dirs stay for rollback — flip
-  # CHECKPOINT/TOKENIZER/DOWNLOAD back to revert. Tuning knobs
-  # (HALOGEN_DF2_*, HALOGEN_ATTN_QS_UNION_V2) track upstream defaults;
-  # leave them unpinned.
+  # sit beside it. Served weights: peonist's stock ht5 pack (21.8 GiB).
+  # Its trained block drafter (qwen4-35b-a3b-dflash2-ht5-mixed.hgn) is
+  # the default on 5-bit checkpoints; HALOGEN_DRAFTER=mtp picks the
+  # shipped draft head (qwen4-35b-a3b-drafter-v2.hgn) instead. Tuning
+  # knobs (HALOGEN_DF2_*, HALOGEN_ATTN_QS_UNION_V2) track upstream
+  # defaults; leave them unpinned.
   - key: HALOGEN_CHECKPOINT
     value: /root/.ollama/qwen4/qwen4-35b-a3b-ht5.hgn
   - key: HALOGEN_DOWNLOAD
     value: peonist-ai/halogen-qwen4-35b-a3b-ht5
+  - key: HALOGEN_DRAFTER
+    value: mtp
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT

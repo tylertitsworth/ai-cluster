@@ -1,7 +1,7 @@
 # Halogen inference server — native Qwen4-35B-A3B ht5 on framework-desktop.
-# Weights and prompt cache live on the node's NVMe (hostPath /var/lib/halogen,
-# mounted at /nvme); qwen4/ must already exist and be writable. HALOGEN_DOWNLOAD
-# fetches missing artifacts there on first start.
+# Prompt cache lives on the node's NVMe (hostPath /var/lib/halogen-cache,
+# mounted at /cache); weights stay on the ollama-data PVC at /root/.ollama/qwen4.
+# HALOGEN_DOWNLOAD fetches checkpoints onto the PVC on first start.
 app-template:
   controllers:
     halogen:
@@ -110,13 +110,13 @@ app-template:
         - path: /root/.ollama
         # HALOGEN_DOWNLOAD fetches NPU programs into /models/npu; keep them off the container layer.
         - path: /models
-    nvme:
+    cache:
       enabled: true
       type: hostPath
-      hostPath: /var/lib/halogen
+      hostPath: /var/lib/halogen-cache
       hostPathType: DirectoryOrCreate
       globalMounts:
-        - path: /nvme
+        - path: /cache
 
   serviceMonitor:
     main:
@@ -145,7 +145,7 @@ config:
   # knobs (HALOGEN_DF2_*, HALOGEN_ATTN_QS_UNION_V2) track upstream
   # defaults; leave them unpinned.
   - key: HALOGEN_CHECKPOINT
-    value: /nvme/qwen4/qwen4-35b-a3b-ht5.hgn
+    value: /root/.ollama/qwen4/qwen4-35b-a3b-ht5.hgn
   - key: HALOGEN_DOWNLOAD
     value: peonist-ai/halogen-qwen4-35b-a3b-ht5
   - key: HALOGEN_DRAFTER
@@ -171,7 +171,7 @@ config:
     value: "1.5"
   # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
   - key: HALOGEN_TOKENIZER
-    value: /nvme/qwen4/tokenizer
+    value: /root/.ollama/qwen4/tokenizer
   # Vision tower file sits beside the checkpoint; the flag enables images.
   - key: HALOGEN_VISION_TOWER
     value: "1"
@@ -189,8 +189,8 @@ config:
   - key: HALOGEN_PROMPT_CACHE
     value: "2"
   - key: HALOGEN_CACHE_DIR
-    value: /nvme/halogen-cache
-  # 64 GiB local-NVMe cache (stale build subtrees pruned at start).
+    value: /cache
+  # 64 GiB cache on the local NVMe hostPath (stale build subtrees pruned at start).
   - key: HALOGEN_CACHE_DISK_GIB
     value: 64
   - key: HALOGEN_CACHE_PRUNE_OLD

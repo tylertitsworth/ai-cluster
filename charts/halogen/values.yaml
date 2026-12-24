@@ -207,11 +207,11 @@ config:
   - key: HALOGEN_RECORD_DIR
     value: /root/.ollama/halogen-records
   # n-gram lookup table (20.5 GB) on the local NVMe, not the Longhorn PVC.
-  # Copy one time first: /var/lib/halogen-cache/ngram/qwen4-35b-a3b-ht5-ngram.hgn
+  # Copy one time first: /var/lib/halogen-cache/ngram/qwen4-35b-a3b-ht4-ngram.hgn
   # (entrypoint refuses to start if this path is missing; keep the PVC copy
   # until the NVMe copy is proven, then reclaim the space).
   - key: HALOGEN_NGRAM_TABLE
-    value: /cache/ngram/qwen4-35b-a3b-ht5-ngram.hgn
+    value: /cache/ngram/qwen4-35b-a3b-ht4-ngram.hgn
   # Read the table into the page cache in the background at idle priority
   # after start (upstream since 0.23.3, issue #297); capped to free memory
   # less 4 GiB, never delays start or a request.
@@ -219,7 +219,7 @@ config:
     value: "1"
   # Locked weights stay resident; do not co-schedule heavy work on this node (see design doc).
   - key: HALOGEN_WEIGHTS_LOCK
-    value: "1"
+    value: 1
   - key: HALOGEN_HOST_RESERVE_GIB
     value: "8"
   - key: HALOGEN_ACCESS_LOG

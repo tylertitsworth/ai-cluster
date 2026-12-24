@@ -1,6 +1,11 @@
 # Halogen inference server — native Qwen4-35B-A3B ht5 on framework-desktop.
 # Prompt cache lives on the node's NVMe (hostPath /var/lib/halogen-cache,
 # mounted at /cache); weights stay on the ollama-data PVC at /root/.ollama/qwen4.
+# The 20.5 GB n-gram lookup table lives beside the cache on the NVMe
+# (/cache/ngram/, HALOGEN_NGRAM_TABLE) — its per-token random reads are
+# ~18 t/s more expensive from Longhorn than from local NVMe (measured
+# ~800 major faults/s). HALOGEN_NGRAM_PREWARM warms the page cache in
+# the background at idle priority after start.
 # HALOGEN_DOWNLOAD fetches checkpoints onto the PVC on first start.
 app-template:
   controllers:
@@ -201,9 +206,20 @@ config:
     value: 36
   - key: HALOGEN_RECORD_DIR
     value: /root/.ollama/halogen-records
+  # n-gram lookup table (20.5 GB) on the local NVMe, not the Longhorn PVC.
+  # Copy one time first: /var/lib/halogen-cache/ngram/qwen4-35b-a3b-ht5-ngram.hgn
+  # (entrypoint refuses to start if this path is missing; keep the PVC copy
+  # until the NVMe copy is proven, then reclaim the space).
+  - key: HALOGEN_NGRAM_TABLE
+    value: /cache/ngram/qwen4-35b-a3b-ht5-ngram.hgn
+  # Read the table into the page cache in the background at idle priority
+  # after start (upstream since 0.23.3, issue #297); capped to free memory
+  # less 4 GiB, never delays start or a request.
+  - key: HALOGEN_NGRAM_PREWARM
+    value: "1"
   # Locked weights stay resident; do not co-schedule heavy work on this node (see design doc).
   - key: HALOGEN_WEIGHTS_LOCK
-    value: 1
+    value: "1"
   - key: HALOGEN_HOST_RESERVE_GIB
     value: "8"
   - key: HALOGEN_ACCESS_LOG

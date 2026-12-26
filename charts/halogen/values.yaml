@@ -13,7 +13,7 @@ app-template:
         main:
           image:
             repository: ghcr.io/peonist-ai/halogen-flash-server
-            tag: "0.24.2"
+            tag: "0.25.0"
             pullPolicy: IfNotPresent
           command:
             - /bin/bash

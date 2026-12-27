@@ -201,6 +201,10 @@ config:
     value: 36
   - key: HALOGEN_RECORD_DIR
     value: /root/.ollama/halogen-records
+  - key: HALOGEN_NGRAM_TABLE
+    value: /cache/ngram/qwen4-35b-a3b-ht4-ngram.hgn
+  - key: HALOGEN_NGRAM_PREWARM
+    value: "1"
   # Locked weights stay resident; do not co-schedule heavy work on this node (see design doc).
   - key: HALOGEN_WEIGHTS_LOCK
     value: 1

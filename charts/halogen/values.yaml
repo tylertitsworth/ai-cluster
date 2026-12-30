@@ -129,9 +129,11 @@ app-template:
 
 config:
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/muse-glimmer-1.5-vision-512k
+    value: /root/.ollama/muse-glimmer-1.5-vision-full
   - key: HALOGEN_LOOM_PRESET
-    value: chat-64k
+    value: full
+  - key: HALOGEN_CTX
+    value: "524288"
   - key: HALOGEN_KV_SLOTS
     value: "4"
   - key: HALOGEN_API_PORT

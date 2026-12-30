@@ -1,7 +1,3 @@
-# Halogen inference server — native Qwen4-35B-A3B ht5 on framework-desktop.
-# Prompt cache lives on the node's NVMe (hostPath /var/lib/halogen-cache,
-# mounted at /cache); weights stay on the ollama-data PVC at /root/.ollama/qwen4.
-# HALOGEN_DOWNLOAD fetches checkpoints onto the PVC on first start.
 app-template:
   controllers:
     halogen:
@@ -108,7 +104,6 @@ app-template:
       existingClaim: ollama-data
       globalMounts:
         - path: /root/.ollama
-        # HALOGEN_DOWNLOAD fetches NPU programs into /models/npu; keep them off the container layer.
         - path: /models
     cache:
       enabled: true
@@ -132,79 +127,36 @@ app-template:
           path: /metrics
           interval: 5s
 
-# Rendered into halogen-config and injected with envFrom.
-# Published defaults kept 1:1: CTX, prompt cache, slots.
-# Forced deviations for the 64 GB box: KV pool and host reserve.
 config:
-  # Halogen serves Qwen4-35B-A3B natively; the engine is picked from
-  # the checkpoint file, and the n-gram table, drafter and vision tower
-  # sit beside it. Served weights: peonist's stock ht5 pack (21.8 GiB).
-  # Its trained block drafter (qwen4-35b-a3b-dflash2-ht5-mixed.hgn) is
-  # the default on 5-bit checkpoints; HALOGEN_DRAFTER=mtp picks the
-  # shipped draft head (qwen4-35b-a3b-drafter-v2.hgn) instead. Tuning
-  # knobs (HALOGEN_DF2_*, HALOGEN_ATTN_QS_UNION_V2) track upstream
-  # defaults; leave them unpinned.
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/qwen4/qwen4-35b-a3b-ht5.hgn
-  - key: HALOGEN_DOWNLOAD
-    value: peonist-ai/halogen-qwen4-35b-a3b-ht5
-  - key: HALOGEN_DRAFTER
-    value: mtp
+    value: /root/.ollama/muse-glimmer-1.5
+  - key: HALOGEN_LOOM_PRESET
+    value: chat
+  - key: HALOGEN_KV_SLOTS
+    value: "4"
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT
     value: "7200"
   - key: HALOGEN_MODEL_ID
-    value: halogen-qwen4-35b-a3b
+    value: muse-glimmer-1.5
   - key: HALOGEN_NPU_MODELS
     value: decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b
-  # Watches each agent tool result on the NPU; preview, not a security boundary.
   - key: HALOGEN_AGENT_GUARD
     value: watch
-  # Bound reasoning: low effort (template levels are low|high|xhigh;
-  # medium maps to high) plus a hard 8192-token thinking cap.
   - key: HALOGEN_REASONING_EFFORT
     value: low
   - key: HALOGEN_MAX_THINKING_TOKENS
     value: "8192"
   - key: HALOGEN_THINK_PRESENCE_PENALTY
     value: "1.5"
-  # HALOGEN_DOWNLOAD writes tokenizer/ beside the head (dirname of CHECKPOINT).
-  - key: HALOGEN_TOKENIZER
-    value: /root/.ollama/qwen4/tokenizer
-  # Vision tower file sits beside the checkpoint; the flag enables images.
-  - key: HALOGEN_VISION_TOWER
-    value: "1"
-  - key: HALOGEN_CTX
-    value: "524288"
-  # 512k pool at 16-bit KV (~24.7 KiB/position): deterministic fit on the
-  # 64 GB box (measured working memory 8.9 GiB at MAX_TOK 32768). A single
-  # session may use up to the whole pool (CTX = pool; flash_serve requires
-  # kv-pool >= ctx or the engine exits at startup); a second large
-  # session waits or evicts the least-recently-used conversation cold.
-  - key: HALOGEN_KV_POOL_POSITIONS
-    value: "524288"
-  - key: HALOGEN_MAX_TOK
-    value: "32768"
-  - key: HALOGEN_PROMPT_CACHE
-    value: "2"
   - key: HALOGEN_CACHE_DIR
     value: /cache
-  # 64 GiB cache on the local NVMe hostPath (stale build subtrees pruned at start).
   - key: HALOGEN_CACHE_DISK_GIB
     value: 64
   - key: HALOGEN_CACHE_PRUNE_OLD
     value: 1
-  - key: HALOGEN_CACHE_BRANCHES
-    value: 3
-  - key: HALOGEN_CACHE_ENTRIES
-    value: 36
   - key: HALOGEN_RECORD_DIR
     value: /root/.ollama/halogen-records
-  # Locked weights stay resident; do not co-schedule heavy work on this node (see design doc).
-  - key: HALOGEN_WEIGHTS_LOCK
-    value: 1
-  - key: HALOGEN_HOST_RESERVE_GIB
-    value: "8"
   - key: HALOGEN_ACCESS_LOG
     value: all

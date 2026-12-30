@@ -1,6 +1,6 @@
 apiVersion: v2
 name: halogen
-description: Halogen inference server (Qwen4-35B-A3B)
+description: Halogen inference server (Muse Glimmer 1.5 30B via Loom)
 type: application
 version: 0.1.0
 dependencies:

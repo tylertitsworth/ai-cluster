@@ -4,7 +4,6 @@ app-template:
       type: deployment
       replicas: 1
       strategy: Recreate
-
       containers:
         main:
           image:
@@ -46,7 +45,6 @@ app-template:
                 initialDelaySeconds: 30
                 periodSeconds: 30
                 timeoutSeconds: 5
-                # 40 x 30 s clears the watchdog's 180 s + 900 s deferral; HTTP probes cannot see D-state stalls.
                 failureThreshold: 40
           resources:
             requests:
@@ -57,7 +55,6 @@ app-template:
               amd.com/gpu: "1"
               cpu: "8"
               memory: "56Gi"
-
       pod:
         hostIPC: true
         terminationGracePeriodSeconds: 10
@@ -70,7 +67,6 @@ app-template:
                       operator: In
                       values:
                         - framework-desktop
-
   service:
     main:
       controller: halogen
@@ -78,7 +74,6 @@ app-template:
       ports:
         http:
           port: 8731
-
   ingress:
     main:
       enabled: true
@@ -96,7 +91,6 @@ app-template:
       tls:
         - hosts:
             - halogen
-
   persistence:
     models:
       enabled: true
@@ -112,7 +106,6 @@ app-template:
       hostPathType: DirectoryOrCreate
       globalMounts:
         - path: /cache
-
   serviceMonitor:
     main:
       enabled: true
@@ -126,22 +119,19 @@ app-template:
         - port: http
           path: /metrics
           interval: 5s
-
 config:
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/muse-glimmer-1.5-vision-full
-  - key: HALOGEN_LOOM_PRESET
-    value: full
-  - key: HALOGEN_CTX
-    value: "524288"
-  - key: HALOGEN_KV_SLOTS
-    value: "4"
+    value: /root/.ollama/qwen4/qwen4-35b-a3b-ht5.hgn
+  - key: HALOGEN_DOWNLOAD
+    value: peonist-ai/halogen-qwen4-35b-a3b-ht5
+  - key: HALOGEN_DRAFTER
+    value: mtp
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT
     value: "7200"
   - key: HALOGEN_MODEL_ID
-    value: muse-glimmer-1.5
+    value: halogen-qwen4-35b-a3b
   - key: HALOGEN_NPU_MODELS
     value: decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b
   - key: HALOGEN_AGENT_GUARD
@@ -152,13 +142,33 @@ config:
     value: "8192"
   - key: HALOGEN_THINK_PRESENCE_PENALTY
     value: "1.5"
+  - key: HALOGEN_TOKENIZER
+    value: /root/.ollama/qwen4/tokenizer
+  - key: HALOGEN_VISION_TOWER
+    value: "1"
+  - key: HALOGEN_CTX
+    value: "524288"
+  - key: HALOGEN_KV_POOL_POSITIONS
+    value: "524288"
+  - key: HALOGEN_MAX_TOK
+    value: "32768"
+  - key: HALOGEN_PROMPT_CACHE
+    value: "2"
   - key: HALOGEN_CACHE_DIR
     value: /cache
   - key: HALOGEN_CACHE_DISK_GIB
     value: 64
   - key: HALOGEN_CACHE_PRUNE_OLD
     value: 1
+  - key: HALOGEN_CACHE_BRANCHES
+    value: 3
+  - key: HALOGEN_CACHE_ENTRIES
+    value: 36
   - key: HALOGEN_RECORD_DIR
     value: /root/.ollama/halogen-records
+  - key: HALOGEN_WEIGHTS_LOCK
+    value: 1
+  - key: HALOGEN_HOST_RESERVE_GIB
+    value: "8"
   - key: HALOGEN_ACCESS_LOG
     value: all

@@ -1,4 +1,3 @@
-# Halogen inference server (Qwen4-35B-A3B)
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

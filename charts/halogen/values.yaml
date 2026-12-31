@@ -121,40 +121,54 @@ app-template:
           interval: 5s
 config:
   - key: HALOGEN_CHECKPOINT
-    value: /root/.ollama/nemochonk-nano-64gb
-  - key: HALOGEN_LOOM_PRESET
-    value: chat
-  - key: HALOGEN_LOOM_MODE
-    value: native
-  - key: HALOGEN_CTX
-    value: "131072"
-  - key: HALOGEN_KV_SLOTS
-    value: "2"
-  - key: HALOGEN_MAX_TOKENS_DEFAULT
-    value: "8192"
-  - key: HALOGEN_MAX_TOKENS_CAP
-    value: "65536"
+    value: /root/.ollama/qwen4/qwen4-35b-a3b-ht5.hgn
+  - key: HALOGEN_DOWNLOAD
+    value: peonist-ai/halogen-qwen4-35b-a3b-ht5
+  - key: HALOGEN_DRAFTER
+    value: mtp
   - key: HALOGEN_API_PORT
     value: "8731"
   - key: HALOGEN_QUEUE_TIMEOUT
     value: "7200"
   - key: HALOGEN_MODEL_ID
-    value: nemochonk-nano-95b-a7b
+    value: halogen-qwen4-35b-a3b
   - key: HALOGEN_NPU_MODELS
     value: decider-0.8b,qwen3-embedding-0.6b,qwen3-reranker-0.6b,qwen3guard-gen-0.6b
   - key: HALOGEN_AGENT_GUARD
-    value: off
+    value: hold
   - key: HALOGEN_REASONING_EFFORT
     value: low
   - key: HALOGEN_MAX_THINKING_TOKENS
     value: "8192"
+  - key: HALOGEN_THINK_PRESENCE_PENALTY
+    value: "0.0"
+  - key: HALOGEN_TOKENIZER
+    value: /root/.ollama/qwen4/tokenizer
+  - key: HALOGEN_VISION_TOWER
+    value: "1"
+  - key: HALOGEN_CTX
+    value: "524288"
+  - key: HALOGEN_KV_POOL_POSITIONS
+    value: "524288"
+  - key: HALOGEN_MAX_TOK
+    value: "32768"
+  - key: HALOGEN_PROMPT_CACHE
+    value: "2"
   - key: HALOGEN_CACHE_DIR
     value: /cache
   - key: HALOGEN_CACHE_DISK_GIB
     value: 64
   - key: HALOGEN_CACHE_PRUNE_OLD
     value: 1
+  - key: HALOGEN_CACHE_BRANCHES
+    value: 3
+  - key: HALOGEN_CACHE_ENTRIES
+    value: 36
   - key: HALOGEN_RECORD_DIR
     value: /root/.ollama/halogen-records
+  - key: HALOGEN_WEIGHTS_LOCK
+    value: 1
+  - key: HALOGEN_HOST_RESERVE_GIB
+    value: "8"
   - key: HALOGEN_ACCESS_LOG
     value: all

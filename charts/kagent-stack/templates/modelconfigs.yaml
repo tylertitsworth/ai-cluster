@@ -5,7 +5,7 @@ metadata:
   namespace: kagent
 spec:
   provider: OpenAI
-  model: nemochonk-nano-95b-a7b
+  model: halogen-qwen4-35b-a3b
   openAI:
     baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
     apiFormat: chatCompletions
@@ -21,7 +21,7 @@ spec:
   apiKeySecret: ollama-dummy-key
   apiKeySecretKey: api-key
   provider: OpenAI
-  model: nemochonk-nano-95b-a7b
+  model: halogen-qwen4-35b-a3b
   openAI:
     baseUrl: http://halogen.ollama.svc.cluster.local:8731/v1
     apiFormat: responses
